@@ -6,24 +6,23 @@
   <title>CBT Ujian Online</title>
   <style>
     :root {
-      --primary: #2563eb;
-      --primary-dark: #1d4ed8;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
       --bg: #f1f5f9;
       --card: #ffffff;
-      --text: #1e293b;
+      --text: #0f172a;
       --muted: #64748b;
-      --border: #e2e8f0;
-      --success: #16a34a;
-      --danger: #dc2626;
-      --warning: #d97706;
+      --border: #cbd5e1;
+      --success: #15803d;
+      --danger: #b91c1c;
     }
     * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); }
     .hidden { display: none !important; }
-    button { cursor: pointer; border: none; border-radius: 8px; padding: 10px 16px; font-weight: 600; font-size: 14px; transition: 0.2s; }
+    button { cursor: pointer; border: none; border-radius: 8px; padding: 10px 16px; font-weight: 600; font-size: 14px; transition: 0.15s; }
     button:disabled { opacity: 0.6; cursor: not-allowed; }
     .btn-primary { background: var(--primary); color: #fff; }
-    .btn-primary:hover:not(:disabled) { background: var(--primary-dark); }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
     .btn-success { background: var(--success); color: #fff; }
     .btn-danger { background: var(--danger); color: #fff; }
     .btn-outline { background: #fff; border: 1px solid var(--border); color: var(--text); }
@@ -33,38 +32,33 @@
       border-radius: 8px; font-size: 14px; margin-top: 4px; background: #fff;
     }
     label { font-size: 13px; font-weight: 600; color: var(--text); display: block; margin-top: 12px; }
-    .card { background: var(--card); border-radius: 12px; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); margin-bottom: 16px; }
+    .card { background: var(--card); border-radius: 12px; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); margin-bottom: 16px; border: 1px solid #e2e8f0; }
     .container { max-width: 1100px; margin: 0 auto; padding: 20px; }
 
-    /* Topbar */
     .topbar {
-      background: #1e293b; color: #fff; padding: 14px 24px;
+      background: #0f172a; color: #fff; padding: 14px 24px;
       display: flex; justify-content: space-between; align-items: center;
     }
     .topbar h1 { margin: 0; font-size: 18px; }
-    .badge { padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: #334155; }
+    .badge { padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: #334155; color: #fff; }
 
-    /* Tabs */
     .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
     .tab-btn { background: #fff; border: 1px solid var(--border); color: var(--muted); }
     .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
-    /* Table */
     table { width: 100%; border-collapse: collapse; font-size: 14px; }
-    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid #e2e8f0; vertical-align: top; }
     th { background: #f8fafc; font-weight: 600; }
 
-    /* Image preview */
     .img-preview-box {
       margin-top: 10px; border: 1px dashed var(--border); border-radius: 8px;
       padding: 10px; text-align: center; background: #f8fafc;
     }
-    .img-preview-box img { max-width: 100%; max-height: 240px; border-radius: 6px; object-fit: contain; }
+    .img-preview-box img { max-width: 100%; max-height: 260px; border-radius: 6px; object-fit: contain; }
 
-    /* Exam UI */
     .exam-header {
       position: sticky; top: 0; z-index: 10; background: #fff; padding: 12px 20px;
-      border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center;
     }
     .timer-box { background: #fee2e2; color: var(--danger); font-weight: 700; padding: 6px 14px; border-radius: 8px; font-size: 16px; }
     .option-item {
@@ -72,8 +66,8 @@
       border: 1px solid var(--border); border-radius: 8px; margin-top: 10px; cursor: pointer;
     }
     .option-item:hover { background: #f8fafc; }
-    .option-item.selected { border-color: var(--primary); background: #eff6ff; }
-    .nav-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(40px, 1fr)); gap: 6px; }
+    .option-item.selected { border-color: var(--primary); background: #eff6ff; font-weight: 600; }
+    .nav-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(42px, 1fr)); gap: 6px; }
     .nav-num { padding: 8px 0; text-align: center; border-radius: 6px; border: 1px solid var(--border); font-weight: 600; font-size: 13px; background: #fff; }
     .nav-num.answered { background: var(--success); color: #fff; border-color: var(--success); }
     .nav-num.current { outline: 2px solid var(--primary); }
@@ -86,12 +80,12 @@
   <div class="topbar">
     <h1 id="appTitleHeader">🖥️ CBT Ujian Online</h1>
     <div style="display:flex; gap:10px; align-items:center;">
-      <span id="syncStatusBadge" class="badge">Memuat...</span>
+      <span id="syncStatusBadge" class="badge">Menghubungkan...</span>
       <button id="btnLogout" class="btn-outline hidden" style="padding:6px 12px; font-size:12px;" onclick="logout()">Keluar</button>
     </div>
   </div>
 
-  <!-- VIEW: LOGIN -->
+  <!-- LOGIN -->
   <div id="viewLogin" class="container" style="max-width:460px; margin-top:30px;">
     <div class="card">
       <div style="display:flex; gap:8px; margin-bottom:16px;">
@@ -115,20 +109,20 @@
       <div id="formLoginAdmin" class="hidden">
         <h3 style="margin-top:0;">Panel Guru / Administrator</h3>
         <label>Password Admin</label>
-        <input type="password" id="adminPassInput" placeholder="Default: admin123" />
+        <input type="password" id="adminPassInput" placeholder="Masukkan password admin" />
         <button class="btn-primary" style="width:100%; margin-top:18px;" onclick="loginAdmin()">Masuk Dashboard</button>
       </div>
     </div>
   </div>
 
-  <!-- VIEW: ADMIN DASHBOARD -->
+  <!-- ADMIN DASHBOARD -->
   <div id="viewAdmin" class="container hidden">
     <div class="tabs">
       <button class="tab-btn active" onclick="switchAdminTab('soal', this)">📝 Kelola Soal</button>
       <button class="tab-btn" onclick="switchAdminTab('mapel', this)">📚 Mata Pelajaran & Token</button>
       <button class="tab-btn" onclick="switchAdminTab('hasil', this)">📊 Hasil Ujian</button>
       <button class="tab-btn" onclick="switchAdminTab('settings', this)">⚙️ Pengaturan & Koneksi</button>
-      <button class="btn-outline" style="margin-left:auto;" onclick="syncFromCloud()">↻ Sinkronkan Cloud</button>
+      <button class="btn-outline" style="margin-left:auto;" onclick="syncFromCloud()">↻ Muat Ulang Data</button>
     </div>
 
     <!-- TAB SOAL -->
@@ -156,7 +150,7 @@
         <label>Gambar Soal (Opsional - Otomatis Tersimpan ke Google Drive):</label>
         <input type="file" id="addSoalImageFile" accept="image/*" onchange="handleSoalImageFile(event)" />
         <div style="display:flex; gap:8px; margin-top:6px;">
-          <input type="text" id="addSoalImage" placeholder="Link gambar otomatis muncul di sini setelah pilih file..." oninput="previewSoalImageInput()" style="margin-top:0;" />
+          <input type="text" id="addSoalImage" placeholder="Link Google Drive otomatis muncul di sini setelah pilih file..." oninput="previewSoalImageInput()" style="margin-top:0;" />
           <button type="button" class="btn-outline" onclick="clearSoalImage()">Hapus Gambar</button>
         </div>
         <div id="soalImagePreviewBox" class="img-preview-box hidden">
@@ -266,7 +260,7 @@
     </div>
   </div>
 
-  <!-- VIEW: STUDENT EXAM -->
+  <!-- STUDENT EXAM -->
   <div id="viewExam" class="hidden">
     <div class="exam-header">
       <div>
@@ -301,7 +295,7 @@
     </div>
   </div>
 
-  <!-- VIEW: RESULT -->
+  <!-- RESULT -->
   <div id="viewResult" class="container hidden" style="max-width:500px; margin-top:30px;">
     <div class="card" style="text-align:center;">
       <h2 style="margin-top:0; color:var(--success);">🎉 Ujian Selesai!</h2>
@@ -313,7 +307,7 @@
   </div>
 
   <script>
-    // Ganti string di bawah ini dengan URL /exec Web App Anda jika ingin permanen di semua perangkat
+    // TEMPEL LINK /exec WEB APP APPS SCRIPT ANDA DI DALAM TANDA KUTIP DI BAWAH INI:
     const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbyCx9aAqxn9-EaPROOGSE3TjH27EsswUD-1_9KVJSkj3Q6FCNJFPe8CM5-LbR-QMX3A/exec";
 
     let db = {
@@ -335,12 +329,12 @@
     };
 
     function getGasUrl() {
-      return localStorage.getItem('cbt_gas_url') || DEFAULT_GAS_URL;
+      return DEFAULT_GAS_URL.trim() || (localStorage.getItem('cbt_gas_url') || '').trim();
     }
 
     function normalizeDriveImageUrl(url) {
       if (!url) return '';
-      const trimmed = url.trim();
+      const trimmed = String(url).trim();
       const match = trimmed.match(/\/d\/([a-zA-Z0-9_-]+)/) || trimmed.match(/[?&]id=([a-zA-Z0-9_-]+)/);
       if (match && trimmed.includes('drive.google.com')) {
         return 'https://lh3.googleusercontent.com/d/' + match[1];
@@ -348,11 +342,44 @@
       return trimmed;
     }
 
+    function normalizeSoalRecord(raw) {
+      let opts = raw.options || {};
+      if (typeof opts === 'string') {
+        try { opts = JSON.parse(opts); } catch (e) { opts = {}; }
+      }
+      return {
+        id: String(raw.id || ('S_' + Math.random().toString(36).slice(2))),
+        type: String(raw.type || raw.tipe || 'PG').toUpperCase(),
+        mapelId: String(raw.mapelId || raw.mapel || ''),
+        kelas: String(raw.kelas || ''),
+        question: String(raw.question || raw.pertanyaan || raw.soal || ''),
+        image: normalizeDriveImageUrl(raw.image || raw.gambar || ''),
+        options: {
+          A: String(opts.A || raw.optA || raw.pilihanA || raw.a || ''),
+          B: String(opts.B || raw.optB || raw.pilihanB || raw.b || ''),
+          C: String(opts.C || raw.optC || raw.pilihanC || raw.c || ''),
+          D: String(opts.D || raw.optD || raw.pilihanD || raw.d || '')
+        },
+        answer: String(raw.answer || raw.kunci || raw.jawaban || 'A').toUpperCase(),
+        essayKey: String(raw.essayKey || raw.kunciEssay || '')
+      };
+    }
+
+    function normalizeMapelRecord(raw) {
+      return {
+        id: String(raw.id || raw.name || raw.nama || ('M_' + Math.random().toString(36).slice(2))),
+        name: String(raw.name || raw.nama || raw.mapel || 'Tanpa Nama'),
+        kelas: String(raw.kelas || 'Semua'),
+        duration: Number(raw.duration || raw.durasi || raw.waktu || 60),
+        token: String(raw.token || '')
+      };
+    }
+
     async function syncFromCloud() {
       const url = getGasUrl();
       const badge = document.getElementById('syncStatusBadge');
       if (!url) {
-        badge.textContent = 'Offline (URL Belum Diatur)';
+        badge.textContent = 'URL Belum Diisi';
         loadLocalCache();
         refreshAllUI();
         return;
@@ -361,9 +388,9 @@
       try {
         const res = await fetch(url + '?action=getAll&t=' + Date.now());
         const data = await res.json();
-        if (data.status === 'ok') {
-          db.soalList = data.soalList || [];
-          db.mapelList = data.mapelList || [];
+        if (data.status === 'ok' || data.soalList || data.mapelList) {
+          db.soalList = (data.soalList || []).map(normalizeSoalRecord);
+          db.mapelList = (data.mapelList || []).map(normalizeMapelRecord);
           db.hasilList = data.hasilList || [];
           if (data.settings) db.settings = Object.assign(db.settings, data.settings);
           localStorage.setItem('cbt_db_cache', JSON.stringify(db));
@@ -381,13 +408,18 @@
     function loadLocalCache() {
       try {
         const cached = JSON.parse(localStorage.getItem('cbt_db_cache'));
-        if (cached) db = Object.assign(db, cached);
+        if (cached) {
+          db.soalList = (cached.soalList || []).map(normalizeSoalRecord);
+          db.mapelList = (cached.mapelList || []).map(normalizeMapelRecord);
+          db.hasilList = cached.hasilList || [];
+          if (cached.settings) db.settings = Object.assign(db.settings, cached.settings);
+        }
       } catch (e) {}
     }
 
     async function postToGas(payload) {
       const url = getGasUrl();
-      if (!url) throw new Error('URL Web App Apps Script belum diisi di menu Pengaturan.');
+      if (!url) throw new Error('URL Web App Apps Script belum diisi.');
       const res = await fetch(url, {
         method: 'POST',
         body: JSON.stringify(payload)
@@ -403,7 +435,7 @@
       document.getElementById('schoolNameInput').value = db.settings.schoolName || 'CBT Ujian Online';
       document.getElementById('adminPassSettingInput').value = db.settings.adminPass || 'admin123';
 
-      const mapelOptions = db.mapelList.map(m => `<option value="${m.id}">${m.name} (${m.kelas || 'Semua'})</option>`).join('');
+      const mapelOptions = db.mapelList.map(m => `<option value="${m.id}">${m.name} (${m.kelas})</option>`).join('');
       document.getElementById('loginMapel').innerHTML = mapelOptions || '<option value="">Belum ada mata pelajaran</option>';
       document.getElementById('addSoalMapel').innerHTML = mapelOptions || '<option value="">Buat mapel dulu</option>';
       document.getElementById('filterSoalMapel').innerHTML = '<option value="">Semua Mata Pelajaran</option>' + mapelOptions;
@@ -639,7 +671,7 @@
       document.getElementById('soalCount').textContent = list.length;
       const tbody = document.getElementById('soalTableBody');
       tbody.innerHTML = list.map((s, idx) => {
-        const m = db.mapelList.find(x => x.id === s.mapelId);
+        const m = db.mapelList.find(x => x.id === s.mapelId || x.name === s.mapelId);
         const imgUrl = normalizeDriveImageUrl(s.image);
         const imgHtml = imgUrl ? `<br><img src="${imgUrl}" style="max-height:70px; margin-top:6px; border-radius:4px;" />` : '';
         return `<tr>
@@ -704,20 +736,20 @@
     function renderHasilTable() {
       document.getElementById('hasilTableBody').innerHTML = db.hasilList.map(h => `
         <tr>
-          <td>${new Date(h.timestamp).toLocaleString('id-ID')}</td>
-          <td><strong>${h.nama}</strong></td>
-          <td>${h.kelas}</td>
-          <td>${h.mapelName}</td>
-          <td>${h.correct} / ${h.total}</td>
-          <td><strong>${h.score}</strong></td>
+          <td>${h.timestamp ? new Date(h.timestamp).toLocaleString('id-ID') : '-'}</td>
+          <td><strong>${h.nama || '-'}</strong></td>
+          <td>${h.kelas || '-'}</td>
+          <td>${h.mapelName || h.mapel || '-'}</td>
+          <td>${h.correct ?? '-'} / ${h.total ?? '-'}</td>
+          <td><strong>${h.score ?? '-'}</strong></td>
         </tr>
       `).join('');
     }
 
     function exportHasilCsv() {
       const rows = [['Waktu', 'Nama', 'Kelas', 'Mapel', 'Benar', 'Total', 'Skor']];
-      db.hasilList.forEach(h => rows.push([h.timestamp, h.nama, h.kelas, h.mapelName, h.correct, h.total, h.score]));
-      const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      db.hasilList.forEach(h => rows.push([h.timestamp, h.nama, h.kelas, h.mapelName || h.mapel, h.correct, h.total, h.score]));
+      const csv = rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
       a.download = 'hasil_ujian_cbt.csv';
@@ -751,7 +783,7 @@
       if (!mapel) { alert('Mata pelajaran tidak ditemukan!'); return; }
       if (token !== mapel.token) { alert('Token ujian salah!'); return; }
 
-      const questions = db.soalList.filter(s => s.mapelId === mapelId);
+      const questions = db.soalList.filter(s => s.mapelId === mapelId || s.mapelId === mapel.name);
       if (questions.length === 0) { alert('Belum ada soal untuk mata pelajaran ini.'); return; }
 
       examState = {
@@ -894,7 +926,6 @@
       }
     }
 
-    // INIT
     syncFromCloud();
   </script>
 </body>
