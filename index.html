@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>CBT SMP MMT KEBUN DALAM - Asesmen Online v2.0</title>
+  <title>CBT SMP MMT KEBUN DALAM - Asesmen Online v2.1</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -43,7 +43,7 @@
           <div class="bg-emerald-800 text-white p-5 text-center flex flex-col items-center">
             <img id="loginCardLogo" src="" alt="Logo Sekolah" class="w-16 h-16 rounded-full bg-white p-1 object-contain mb-2 shadow" />
             <h2 class="text-lg font-bold">PORTAL UJIAN SISWA</h2>
-            <p class="text-xs text-emerald-100 mt-0.5">Asesmen Berbasis Komputer / Android (v2.0 Cepat)</p>
+            <p class="text-xs text-emerald-100 mt-0.5">Asesmen Berbasis Komputer / Android (v2.1)</p>
           </div>
           <form onsubmit="handleSiswaLogin(event)" class="p-5 space-y-3.5">
             <div>
@@ -531,7 +531,7 @@
               <span class="font-bold text-sm sm:text-base">💾 Penyimpanan Bank Soal Cloud</span>
               <span id="soalDirtyBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-700 text-emerald-100">✅ Tersimpan di Spreadsheet</span>
             </div>
-            <p class="text-xs text-emerald-200">Total Bank Soal di Sistem: <b id="grandTotalSoalTop">0</b> soal</p>
+            <p class="text-xs text-emerald-200">Total Bank Soal di Sistem: <b id="grandTotalSoalTop">0</b> soal (Gambar otomatis tersimpan di Google Drive)</p>
           </div>
           <button id="btnSaveAllSoalTop" onclick="saveAllSoalToCloud(true)" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs sm:text-sm px-5 py-2.5 rounded-xl shadow-lg transition">
             💾 SIMPAN BANK SOAL KE SPREADSHEET
@@ -590,7 +590,7 @@
             </div>
 
             <div class="bg-white p-3 rounded-xl border space-y-2">
-              <label class="block text-xs font-bold text-slate-700">🖼️ Gambar Soal (Opsional):</label>
+              <label class="block text-xs font-bold text-slate-700">🖼️ Gambar Soal (Opsional - Otomatis Tersimpan ke Google Drive):</label>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <input type="file" id="addSoalImageFile" accept="image/*" onchange="handleSoalImageFile(event)" class="text-xs border rounded-xl p-1.5" />
                 <input id="addSoalImage" type="text" placeholder="Atau tempel link gambar https://..." oninput="previewSoalImageInput()" class="border rounded-xl p-2 text-xs" />
@@ -618,7 +618,7 @@
               <textarea id="addSoalEssayKey" rows="2" class="w-full border rounded-xl p-2 bg-white"></textarea>
             </div>
             <div class="flex flex-wrap gap-2">
-              <button type="submit" class="bg-emerald-700 hover:bg-emerald-800 text-white font-bold px-5 py-2.5 rounded-xl shadow">💾 Simpan Soal ke Spreadsheet</button>
+              <button type="submit" id="btnSubmitSingleSoal" class="bg-emerald-700 hover:bg-emerald-800 text-white font-bold px-5 py-2.5 rounded-xl shadow">💾 Simpan Soal ke Spreadsheet</button>
               <button type="button" onclick="resetSoalForm()" class="bg-slate-200 text-slate-700 font-semibold px-4 py-2.5 rounded-xl">Reset Form</button>
             </div>
           </form>
@@ -836,7 +836,7 @@
   </div>
 
   <script>
-    // GANTI URL DI BAWAH INI DENGAN URL WEB APP (/exec) DARI GOOGLE APPS SCRIPT BARU ANDA
+    // GANTI URL DI BAWAH INI DENGAN URL WEB APP (/exec) DARI GOOGLE APPS SCRIPT ANDA
     const DEFAULT_WEBHOOK = "https://script.google.com/macros/s/AKfycbzvTOkLi-VWMnzr_Rwqu0U_bLuDPUSqN5DqMiDNjewIfTw8_z4AjkGIgZCSVvRXYk6j/exec";
 
     const DEFAULT_LOGO_MMT = "data:image/svg+xml;utf8," + encodeURIComponent(`
@@ -890,6 +890,7 @@
     let timerInterval = null;
     let pauseCloudSyncUntil = 0;
     let soalHasUnsavedChanges = false;
+    let isUploadingImageNow = false;
     let isSubmittingExam = false;
     let isEditingRoomToken = false;
     let isEditingTokenBox = false;
@@ -1076,7 +1077,7 @@
     }
 
     async function syncAdminFull(showAlert = false, forceFetch = false) {
-      if (!forceFetch && !showAlert && (Date.now() < pauseCloudSyncUntil || soalHasUnsavedChanges || isEditingRoomToken || isEditingTokenBox)) return;
+      if (!forceFetch && !showAlert && (Date.now() < pauseCloudSyncUntil || soalHasUnsavedChanges || isUploadingImageNow || isEditingRoomToken || isEditingTokenBox)) return;
       const badge = document.getElementById('syncBadge');
       const targetUrl = STATE.webhookUrl || DEFAULT_WEBHOOK;
       try {
@@ -1103,9 +1104,14 @@
       localStorage.setItem('cbt_v2_admin_user', STATE.schoolData.adminUser || "admin");
       localStorage.setItem('cbt_v2_admin_pass', STATE.schoolData.adminPass || "admin123");
       try {
+        // Jangan simpan Base64 raksasa di localStorage agar tidak penuh
+        const lightSoal = STATE.soalList.map(q => ({
+          ...q,
+          image: (q.image && q.image.startsWith('data:image') && q.image.length > 20000) ? '' : (q.image || '')
+        }));
         localStorage.setItem('cbt_v2_cache', JSON.stringify({
           schoolData: STATE.schoolData, mapelList: STATE.mapelList, siswaList: STATE.siswaList,
-          soalList: STATE.soalList, hasilList: STATE.hasilList, liveStatus: STATE.liveStatus
+          soalList: lightSoal, hasilList: STATE.hasilList, liveStatus: STATE.liveStatus
         }));
       } catch (e) {}
     }
@@ -1122,7 +1128,7 @@
       } catch (e) {}
     }
 
-    async function postToCloud(payload, lockSeconds = 20) {
+    async function postToCloud(payload, lockSeconds = 25) {
       pauseCloudSyncUntil = Date.now() + (lockSeconds * 1000);
       saveLocalCache();
       const targetUrl = STATE.webhookUrl || DEFAULT_WEBHOOK;
@@ -1256,7 +1262,6 @@
           return alert(`Akun ${nama} (Kelas ${kelas}) tercatat "${stCheck.statusText}" pada mapel ${mapel.name}.\nJika belum sempat mengerjakan, minta Pengawas klik tombol "🔄 Reset" pada menu Status Peserta Per Kelas.`);
         }
 
-        // Jika status di server sudah di-reset menjadi NOT_YET, hapus draft lokal lama jika ada
         if (stCheck.state === 'NOT_YET') {
           clearExamDraftLocal(nisn, mapel.id);
         }
@@ -1692,7 +1697,7 @@
       alert(`Berhasil! Status ${siswa.nama} pada ${mapelLabel} sudah di-reset ke "Belum Login".`);
     }
 
-    // ==================== PROFIL, MAPEL, SISWA, SOAL, DOKUMEN & HASIL ====================
+    // ==================== PROFIL, MAPEL, SISWA ====================
     function handleLogoUpload(event) {
       const file = event.target.files[0];
       if (!file) return;
@@ -2057,7 +2062,7 @@
 
     function saveAbsensiToCloud() { saveLocalCache(); alert("Data absensi tersimpan!"); }
 
-    // ==================== BANK SOAL ====================
+    // ==================== BANK SOAL (GAMBAR GOOGLE DRIVE + BATCH SAVE ANTI-HILANG) ====================
     function updateSoalDirtyUI(isDirty, customText = '') {
       soalHasUnsavedChanges = isDirty;
       const badge = document.getElementById('soalDirtyBadge');
@@ -2076,7 +2081,7 @@
       document.getElementById('addSoalEsaiFields').classList.toggle('hidden', tipe !== 'ESAI');
     }
 
-    function compressImageDataUrl(dataUrl, maxWidth = 600, quality = 0.72) {
+    function compressImageDataUrl(dataUrl, maxWidth = 500, quality = 0.68) {
       return new Promise((resolve) => {
         const img = new Image();
         img.onload = () => {
@@ -2095,10 +2100,41 @@
     function handleSoalImageFile(event) {
       const file = event.target.files[0];
       if (!file) return;
+      isUploadingImageNow = true;
+      pauseCloudSyncUntil = Date.now() + 60000;
+      const btnSaveSingle = document.getElementById('btnSubmitSingleSoal');
+      if (btnSaveSingle) { btnSaveSingle.disabled = true; btnSaveSingle.textContent = "⏳ Mengunggah Gambar ke Drive..."; }
+
       const reader = new FileReader();
       reader.onload = async function(e) {
-        document.getElementById('addSoalImage').value = await compressImageDataUrl(e.target.result);
-        previewSoalImageInput();
+        const compressed = await compressImageDataUrl(e.target.result, 500, 0.68);
+        document.getElementById('addSoalImage').value = "Mengunggah gambar ke Google Drive...";
+
+        try {
+          const targetUrl = STATE.webhookUrl || DEFAULT_WEBHOOK;
+          const res = await fetch(targetUrl, {
+            method: 'POST',
+            redirect: 'follow',
+            headers: { 'Content-Type': 'text/plain' },
+            body: JSON.stringify({
+              action: 'uploadSoalImage',
+              base64Data: compressed,
+              filename: `soal_${Date.now()}.jpg`
+            })
+          });
+          const data = await res.json();
+          if (data && data.status === 'ok' && data.url) {
+            document.getElementById('addSoalImage').value = data.url;
+          } else {
+            document.getElementById('addSoalImage').value = compressed;
+          }
+        } catch (err) {
+          document.getElementById('addSoalImage').value = compressed;
+        } finally {
+          isUploadingImageNow = false;
+          if (btnSaveSingle) { btnSaveSingle.disabled = false; btnSaveSingle.textContent = "💾 Simpan Soal ke Spreadsheet"; }
+          previewSoalImageInput();
+        }
       };
       reader.readAsDataURL(file);
     }
@@ -2106,31 +2142,63 @@
     function previewSoalImageInput() {
       const src = document.getElementById('addSoalImage').value.trim();
       const box = document.getElementById('addSoalImagePreviewBox');
-      if (src) { document.getElementById('addSoalImagePreview').src = src; box.classList.remove('hidden'); }
-      else box.classList.add('hidden');
+      if (src && !src.startsWith('Mengunggah')) {
+        document.getElementById('addSoalImagePreview').src = src;
+        box.classList.remove('hidden');
+      } else {
+        box.classList.add('hidden');
+      }
     }
 
-    function clearSoalImage() { document.getElementById('addSoalImage').value = ''; document.getElementById('addSoalImageFile').value = ''; previewSoalImageInput(); }
+    function clearSoalImage() {
+      document.getElementById('addSoalImage').value = '';
+      document.getElementById('addSoalImageFile').value = '';
+      previewSoalImageInput();
+    }
 
     async function saveAllSoalToCloud(showAlert = true) {
       updateSoalDirtyUI(true, "⏳ Sedang Menyimpan ke Spreadsheet...");
-      const ok = await postToCloud({ action: 'saveSoal', soalList: STATE.soalList }, 25);
-      if (ok) {
+      pauseCloudSyncUntil = Date.now() + 60000;
+
+      const listToSend = STATE.soalList.map(q => ({
+        ...q,
+        image: (q.image && q.image.startsWith('data:image') && q.image.length > 40000) ? '' : (q.image || '')
+      }));
+
+      const chunkSize = 10;
+      let allOk = true;
+
+      if (listToSend.length === 0) {
+        allOk = await postToCloud({ action: 'saveSoal', soalList: [] }, 60);
+      } else {
+        for (let i = 0; i < listToSend.length; i += chunkSize) {
+          const chunk = listToSend.slice(i, i + chunkSize);
+          updateSoalDirtyUI(true, `⏳ Menyimpan soal ${Math.min(i + chunkSize, listToSend.length)}/${listToSend.length}...`);
+          const ok = await postToCloud({ action: 'saveSoal', soalList: chunk }, 60);
+          if (!ok) { allOk = false; break; }
+          await new Promise(r => setTimeout(r, 350));
+        }
+      }
+
+      if (allOk) {
         updateSoalDirtyUI(false, "✅ Tersimpan Permanen di Spreadsheet");
-        if (showAlert) alert(`BERHASIL! Seluruh ${STATE.soalList.length} soal telah disimpan permanen ke Spreadsheet.`);
+        if (showAlert) alert(`BERHASIL! Seluruh ${listToSend.length} soal telah disimpan permanen ke Spreadsheet.`);
       } else {
         updateSoalDirtyUI(true, "⚠️ Gagal Kirim - Klik Simpan Lagi");
+        if (showAlert) alert("Koneksi terputus saat menyimpan. Klik tombol Simpan sekali lagi.");
       }
     }
 
     async function handleSaveSoalForm(e) {
       e.preventDefault();
+      if (isUploadingImageNow) return alert("Tunggu proses unggah gambar ke Google Drive selesai terlebih dahulu.");
       const editId = document.getElementById('editSoalId').value;
       const mapelId = document.getElementById('addSoalMapel').value;
       const kelas = normalizeKelasValue(document.getElementById('addSoalKelas').value);
       const type = document.getElementById('addSoalType').value;
       const question = document.getElementById('addSoalQuestion').value.trim();
-      const image = document.getElementById('addSoalImage').value.trim() || '';
+      const rawImg = document.getElementById('addSoalImage').value.trim();
+      const image = rawImg.startsWith('Mengunggah') ? '' : rawImg;
 
       const soalObj = {
         id: editId || `Q_${Date.now()}_${Math.floor(Math.random() * 1000)}`,
@@ -2149,7 +2217,15 @@
       document.getElementById('soalFilterMapel').value = mapelId;
       document.getElementById('soalFilterKelas').value = kelas;
       renderSoalList();
-      await saveAllSoalToCloud(true);
+
+      // Kirim khusus 1 soal ini langsung agar instan & tidak membebani jaringan
+      updateSoalDirtyUI(true, "⏳ Menyimpan soal...");
+      const ok = await postToCloud({ action: 'saveSoal', soalList: [soalObj] }, 35);
+      if (ok) {
+        updateSoalDirtyUI(false, "✅ Tersimpan Permanen di Spreadsheet");
+      } else {
+        await saveAllSoalToCloud(true);
+      }
     }
 
     function editSoalById(id) {
@@ -2192,17 +2268,19 @@
       if (!confirm("Hapus soal ini?")) return;
       STATE.soalList = STATE.soalList.filter(s => String(s.id) !== String(id));
       renderSoalList();
-      await saveAllSoalToCloud(false);
+      await postToCloud({ action: 'deleteSoalIds', ids: [String(id)] }, 30);
     }
 
     async function deleteFilteredSoalBulk() {
       const list = getFilteredSoalList();
       if (!list.length) return;
       if (!confirm(`Yakin ingin menghapus ${list.length} soal yang sedang ditampilkan?`)) return;
-      const idsToDelete = new Set(list.map(x => String(x.id)));
-      STATE.soalList = STATE.soalList.filter(s => !idsToDelete.has(String(s.id)));
+      const idsToDelete = list.map(x => String(x.id));
+      const idSet = new Set(idsToDelete);
+      STATE.soalList = STATE.soalList.filter(s => !idSet.has(String(s.id)));
       renderSoalList();
-      await saveAllSoalToCloud(true);
+      await postToCloud({ action: 'deleteSoalIds', ids: idsToDelete }, 30);
+      alert(`${idsToDelete.length} soal berhasil dihapus dari Spreadsheet.`);
     }
 
     function getFilteredSoalList() {
