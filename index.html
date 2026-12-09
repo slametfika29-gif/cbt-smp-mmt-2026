@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes" />
   <meta name="theme-color" content="#065f46" />
-  <title>CBT SMP MMT KEBUN DALAM - Asesmen Online v4.5</title>
+  <title>CBT SMP MMT KEBUN DALAM - Asesmen Online</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -837,9 +837,7 @@
   </div>
 
   <script>
-    // =========================================================================
-    // TEMPELKAN URL WEB APP (/exec) GOOGLE APPS SCRIPT ANDA DI BARIS DI BAWAH INI:
-    // =========================================================================
+    // URL WEB APP (/exec) ANDA SUDAH TERTANAM PERMANEN DI SINI:
     const DEFAULT_WEBHOOK = "https://script.google.com/macros/s/AKfycbyCx9aAqxn9-EaPROOGSE3TjH27EsswUD-1_9KVJSkj3Q6FCNJFPe8CM5-LbR-QMX3A/exec";
 
     function resolveActiveWebhook() {
@@ -1086,7 +1084,7 @@
     async function postConfirmedJson(payload, maxRetries = 3) {
       const targetUrl = resolveActiveWebhook();
       if (!targetUrl || !targetUrl.startsWith("https://script.google.com/")) {
-        throw new Error("URL Web App Google Apps Script belum diisi! Buka menu Profil, Akun Admin & Sheet lalu tempel URL /exec Anda.");
+        throw new Error("URL Web App Google Apps Script belum valid.");
       }
 
       let lastErr = null;
@@ -1124,11 +1122,6 @@
     async function syncPublicLight() {
       const badge = document.getElementById('syncBadge');
       const targetUrl = resolveActiveWebhook();
-      if (!targetUrl || !targetUrl.startsWith("https://script.google.com/")) {
-        if (badge) { badge.className = "text-[11px] sm:text-xs px-2 py-1 rounded-full bg-rose-600 text-white font-bold"; badge.textContent = "● URL Belum Diisi"; }
-        refreshAllUI();
-        return;
-      }
       try {
         const res = await fetch(targetUrl + "?action=getPublicInit&t=" + Date.now(), { method: 'GET', redirect: 'follow', cache: 'no-store' });
         const data = await res.json();
@@ -1156,11 +1149,6 @@
 
       const badge = document.getElementById('syncBadge');
       const targetUrl = resolveActiveWebhook();
-      if (!targetUrl || !targetUrl.startsWith("https://script.google.com/")) {
-        if (showAlert) alert("URL Web App (/exec) belum diisi! Silakan isi di menu Profil, Akun Admin & Sheet.");
-        return;
-      }
-
       try {
         const res = await fetch(targetUrl + "?action=getAll&t=" + Date.now(), { method: 'GET', redirect: 'follow', cache: 'no-store' });
         const data = await res.json();
@@ -1177,7 +1165,7 @@
           if (showAlert) alert(`Sinkronisasi berhasil! Total seluruh soal di Spreadsheet: ${STATE.soalList.length} soal.`);
         }
       } catch (err) {
-        if (showAlert) alert("Gagal mengambil data dari Spreadsheet. Periksa URL Web App (/exec) Anda.");
+        if (showAlert) alert("Gagal mengambil data dari Spreadsheet. Periksa internet Anda.");
       }
     }
 
@@ -2228,23 +2216,19 @@
       previewSoalImageInput();
     }
 
-    async function sendSoalListInConfirmedBatches(listToSend, showFinalAlert = true, replaceInfo = null) {
+    // SIMPAN PENUH SELURUH BANK SOAL (KOMPATIBEL DENGAN CODE.GS LAMA MAUPUN BARU)
+    async function syncFullSoalDatabase(fullSoalArray, showFinalAlert = true, uploadedCount = 0) {
       if (isUploadingBatchNow) return false;
       isUploadingBatchNow = true;
-      updateSoalDirtyUI(true, `⏳ Menyiapkan ${listToSend.length} soal untuk dikirim ke Spreadsheet...`);
+      updateSoalDirtyUI(true, `⏳ Menyiapkan ${fullSoalArray.length} soal untuk disimpan ke Spreadsheet...`);
 
       const btnTop = document.getElementById('btnSaveAllSoalTop');
       if (btnTop) btnTop.disabled = true;
 
       try {
-        if (!Array.isArray(listToSend) || listToSend.length === 0) {
-          updateSoalDirtyUI(false, "✅ Tersimpan Permanen di Spreadsheet");
-          return true;
-        }
-
         const preparedList = [];
-        for (let i = 0; i < listToSend.length; i++) {
-          const q = { ...listToSend[i] };
+        for (let i = 0; i < fullSoalArray.length; i++) {
+          const q = { ...fullSoalArray[i] };
           q.id = String(q.id || `Q_${Date.now()}_${i}_${Math.random().toString(36).slice(2, 7)}`);
           if (q.image && q.image.startsWith('data:image')) {
             updateSoalDirtyUI(true, `⏳ Mengunggah gambar soal ke-${i + 1} ke Google Drive...`);
@@ -2263,34 +2247,25 @@
           preparedList.push(q);
         }
 
-        // Kirim dalam batch besar (200 soal sekali kirim) agar seluruh soal masuk utuh tanpa terpotong
-        const chunkSize = 200;
-        for (let i = 0; i < preparedList.length; i += chunkSize) {
-          const chunk = preparedList.slice(i, i + chunkSize);
-          const sentSoFar = Math.min(i + chunkSize, preparedList.length);
-          updateSoalDirtyUI(true, `⏳ Menyimpan ${sentSoFar} / ${preparedList.length} soal ke Spreadsheet...`);
+        STATE.soalList = preparedList;
+        saveLocalCache();
+        renderSoalList();
 
-          const isFirstReplace = (i === 0 && replaceInfo);
-          const payload = isFirstReplace
-            ? { action: 'replaceMapelSoal', mapelId: replaceInfo.mapelId, kelas: replaceInfo.kelas, soalList: chunk }
-            : { action: 'saveSoal', soalList: chunk };
-
-          await postConfirmedJson(payload, 3);
-        }
+        updateSoalDirtyUI(true, `⏳ Mengirim ${preparedList.length} soal ke Google Spreadsheet...`);
+        await postConfirmedJson({ action: 'syncDatabase', soalList: preparedList }, 3);
 
         isUploadingBatchNow = false;
         soalHasUnsavedChanges = false;
-        pauseCloudSyncUntil = 0;
+        pauseCloudSyncUntil = Date.now() + 10000;
 
-        await syncAdminFull(false, true);
         renderSoalList();
         updateSoalDirtyUI(false, `✅ Tersimpan Permanen (${STATE.soalList.length} soal di Sheet)`);
 
         if (showFinalAlert) {
           const filteredNow = getFilteredSoalList();
           alert(
-            `SUKSES UPLOAD & AUTO-SAVE!\n` +
-            `• Soal terbaca dari file Word: ${preparedList.length} soal\n` +
+            `SUKSES UPLOAD & TERSIMPAN PERMANEN!\n` +
+            `• Jumlah soal terbaca dari file Word: ${uploadedCount} soal\n` +
             `• Tersimpan pada Mapel & Kelas ini: ${filteredNow.length} soal\n` +
             `• Total seluruh bank soal di Spreadsheet: ${STATE.soalList.length} soal`
           );
@@ -2307,7 +2282,7 @@
     }
 
     async function saveAllSoalToCloud(showAlert = true) {
-      return await sendSoalListInConfirmedBatches(STATE.soalList, showAlert, null);
+      return await syncFullSoalDatabase(STATE.soalList, showAlert, STATE.soalList.length);
     }
 
     async function handleSaveSoalForm(e) {
@@ -2329,17 +2304,17 @@
         essayKey: type === 'ESAI' ? document.getElementById('addSoalEssayKey').value.trim() : ''
       };
 
+      const nextList = [...STATE.soalList];
       if (editId) {
-        const idx = STATE.soalList.findIndex(x => String(x.id) === String(editId));
-        if (idx > -1) STATE.soalList[idx] = soalObj;
-      } else STATE.soalList.push(soalObj);
+        const idx = nextList.findIndex(x => String(x.id) === String(editId));
+        if (idx > -1) nextList[idx] = soalObj;
+      } else nextList.push(soalObj);
 
       resetSoalForm();
       document.getElementById('soalFilterMapel').value = mapelId;
       document.getElementById('soalFilterKelas').value = kelas;
-      renderSoalList();
 
-      await sendSoalListInConfirmedBatches([soalObj], false, null);
+      await syncFullSoalDatabase(nextList, false, 1);
     }
 
     function editSoalById(id) {
@@ -2380,23 +2355,18 @@
 
     async function deleteSoalById(id) {
       if (!confirm("Hapus soal ini?")) return;
-      STATE.soalList = STATE.soalList.filter(s => String(s.id) !== String(id));
-      renderSoalList();
-      await postToCloud({ action: 'deleteSoalIds', ids: [String(id)] }, 10);
-      await syncAdminFull(false, true);
+      const nextList = STATE.soalList.filter(s => String(s.id) !== String(id));
+      await syncFullSoalDatabase(nextList, false, 0);
     }
 
     async function deleteFilteredSoalBulk() {
       const list = getFilteredSoalList();
       if (!list.length) return;
       if (!confirm(`Yakin ingin menghapus ${list.length} soal yang sedang ditampilkan?`)) return;
-      const idsToDelete = list.map(x => String(x.id));
-      const idSet = new Set(idsToDelete);
-      STATE.soalList = STATE.soalList.filter(s => !idSet.has(String(s.id)));
-      renderSoalList();
-      await postToCloud({ action: 'deleteSoalIds', ids: idsToDelete }, 10);
-      await syncAdminFull(false, true);
-      alert(`${idsToDelete.length} soal berhasil dihapus dari Spreadsheet.`);
+      const idSet = new Set(list.map(x => String(x.id)));
+      const nextList = STATE.soalList.filter(s => !idSet.has(String(s.id)));
+      await syncFullSoalDatabase(nextList, false, 0);
+      alert(`${idSet.size} soal berhasil dihapus permanen dari Spreadsheet.`);
     }
 
     function getFilteredSoalList() {
@@ -2713,11 +2683,16 @@
             return alert("Tidak ada soal yang terbaca dari file Word! Pastikan setiap soal diawali nomor (contoh: 1. Pertanyaan...).");
           }
 
+          let nextFullList = [...STATE.soalList];
+          if (uploadMode === 'REPLACE') {
+            nextFullList = nextFullList.filter(q => !(String(q.mapelId).trim() === String(mapelId).trim() && normalizeKelasValue(q.kelas) === kelas));
+          }
+          nextFullList = nextFullList.concat(importedList);
+
           document.getElementById('soalFilterMapel').value = mapelId;
           document.getElementById('soalFilterKelas').value = kelas;
 
-          const replaceMeta = uploadMode === 'REPLACE' ? { mapelId, kelas } : null;
-          await sendSoalListInConfirmedBatches(importedList, true, replaceMeta);
+          await syncFullSoalDatabase(nextFullList, true, importedList.length);
         }).catch(err => {
           event.target.value = "";
           updateSoalDirtyUI(false, "✅ Tersimpan Permanen di Spreadsheet");
