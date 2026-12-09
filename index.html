@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes" />
   <meta name="theme-color" content="#065f46" />
-  <title>CBT SMP MMT KEBUN DALAM - Asesmen Online v4.0</title>
+  <title>CBT SMP MMT KEBUN DALAM - Asesmen Online v4.3</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -12,7 +12,6 @@
     * { -webkit-tap-highlight-color: transparent; }
     body { font-family: 'Segoe UI', Roboto, system-ui, -apple-system, sans-serif; }
     .no-select { -webkit-user-select: none; -moz-user-select: none; user-select: none; }
-    /* Styling tabel di dalam soal agar rapi di HP Android maupun Laptop */
     .rich-soal-content { overflow-x: auto; max-width: 100%; word-wrap: break-word; }
     .rich-soal-content table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 0.9em; background: #ffffff; }
     .rich-soal-content th, .rich-soal-content td { border: 1px solid #64748b; padding: 6px 10px; text-align: left; vertical-align: top; }
@@ -104,7 +103,7 @@
         </div>
       </section>
 
-      <!-- HALAMAN PENGERJAAN SOAL SISWA (MOBILE & ANDROID FRIENDLY) -->
+      <!-- HALAMAN PENGERJAAN SOAL SISWA -->
       <section id="viewExam" class="hidden space-y-3 sm:space-y-4 no-select pb-20 sm:pb-6">
         <div id="cheatWarningBanner" class="hidden bg-rose-700 text-white p-3.5 rounded-xl shadow-lg flex flex-wrap items-center justify-between gap-2 animate-pulse">
           <div class="text-xs sm:text-sm font-bold">
@@ -113,7 +112,6 @@
           <button onclick="reEnterFullscreen()" class="bg-white text-rose-800 font-bold text-xs px-3 py-1.5 rounded-lg">Kembali ke Ujian</button>
         </div>
 
-        <!-- Bar Atas Timer & Info Siswa -->
         <div class="bg-white rounded-2xl p-3.5 sm:p-4 shadow-sm border border-slate-200 flex items-center justify-between gap-2 sticky top-[54px] sm:top-[60px] z-30">
           <div class="min-w-0">
             <span id="examMapelBadge" class="text-[11px] font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-md inline-block truncate max-w-full">MAPEL</span>
@@ -129,7 +127,6 @@
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-          <!-- Kotak Pertanyaan & Pilihan Jawaban -->
           <div class="lg:col-span-2 bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 space-y-4">
             <div class="flex items-center justify-between border-b pb-2.5">
               <span id="qNumberLabel" class="font-extrabold text-sm sm:text-base text-emerald-800">Soal No. 1</span>
@@ -143,10 +140,7 @@
               <img id="qImage" src="" alt="Gambar Soal" class="max-h-72 rounded-lg mx-auto object-contain" />
             </div>
 
-            <!-- Konten Soal Mendukung Teks & Tabel Word -->
             <div id="qText" class="rich-soal-content text-sm sm:text-base leading-relaxed font-medium text-slate-800"></div>
-
-            <!-- Pilihan Jawaban Besar & Nyaman Disentuh di HP Android -->
             <div id="pgOptionsContainer" class="space-y-2.5 pt-1"></div>
 
             <div id="esaiContainer" class="hidden pt-2">
@@ -154,14 +148,12 @@
               <textarea id="esaiInput" rows="5" oninput="saveEssayAnswer(this.value)" placeholder="Ketik jawaban Anda di sini..." class="w-full border-2 border-slate-300 rounded-xl p-3 text-sm sm:text-base focus:border-emerald-600 outline-none"></textarea>
             </div>
 
-            <!-- Tombol Navigasi Desktop -->
             <div class="hidden sm:flex items-center justify-between pt-4 border-t">
               <button onclick="prevQuestion()" class="px-5 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-sm font-bold">← Sebelumnya</button>
               <button onclick="nextQuestion()" class="px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-bold">Selanjutnya →</button>
             </div>
           </div>
 
-          <!-- Navigasi Nomor Soal (Desktop Sidebar & Modal HP) -->
           <div id="navGridWrapper" class="hidden lg:block bg-white rounded-2xl p-4 shadow-sm border border-slate-200 h-fit">
             <h3 class="font-bold text-sm mb-3">Navigasi Nomor Soal</h3>
             <div id="qNavGrid" class="grid grid-cols-5 gap-2 max-h-96 overflow-y-auto p-0.5"></div>
@@ -172,14 +164,12 @@
           </div>
         </div>
 
-        <!-- Bottom Action Bar Khusus HP Android agar Jari Mudah Menjangkau -->
         <div class="sm:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-300 p-2.5 flex items-center justify-between gap-2 z-40 shadow-lg">
           <button onclick="prevQuestion()" class="flex-1 py-2.5 rounded-xl bg-slate-200 active:bg-slate-300 text-xs font-extrabold text-slate-800">← Sebelumnya</button>
           <button onclick="toggleMobileNavModal()" class="px-3.5 py-2.5 rounded-xl bg-amber-100 border border-amber-300 text-xs font-extrabold text-amber-900">🔢 Daftar</button>
           <button onclick="nextQuestion()" class="flex-1 py-2.5 rounded-xl bg-emerald-700 active:bg-emerald-800 text-white text-xs font-extrabold">Selanjutnya →</button>
         </div>
 
-        <!-- Modal Daftar Nomor Soal di HP Android -->
         <div id="mobileNavModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-end sm:items-center justify-center p-3">
           <div class="bg-white rounded-2xl w-full max-w-md p-4 space-y-3 shadow-2xl">
             <div class="flex items-center justify-between border-b pb-2">
@@ -212,46 +202,20 @@
       </div>
 
       <nav id="adminNavDrawer" class="hidden md:block p-3 space-y-1 flex-1 overflow-y-auto text-sm">
-        <button onclick="switchMenu('dasbor')" data-menu="dasbor" class="side-btn w-full text-left px-3.5 py-2.5 rounded-xl font-medium bg-emerald-700 text-white flex items-center gap-2.5">
-          <span>📊</span> Dasbor Utama
-        </button>
-        <button onclick="switchMenu('status_kelas')" data-menu="status_kelas" class="side-btn w-full text-left px-3.5 py-2.5 rounded-xl font-medium text-slate-300 hover:bg-slate-800 flex items-center gap-2.5">
-          <span>🚦</span> Status Peserta & Token
-        </button>
-        <button onclick="switchMenu('profil')" data-menu="profil" class="side-btn admin-only w-full text-left px-3.5 py-2.5 rounded-xl font-medium text-slate-300 hover:bg-slate-800 flex items-center gap-2.5">
-          <span>🏫</span> Profil, Akun Admin & Sheet
-        </button>
-        <button onclick="switchMenu('guru')" data-menu="guru" class="side-btn admin-only w-full text-left px-3.5 py-2.5 rounded-xl font-medium text-slate-300 hover:bg-slate-800 flex items-center gap-2.5">
-          <span>👨‍🏫</span> Guru, Mapel & Token Mapel
-        </button>
-        <button onclick="switchMenu('siswa')" data-menu="siswa" class="side-btn admin-only w-full text-left px-3.5 py-2.5 rounded-xl font-medium text-slate-300 hover:bg-slate-800 flex items-center gap-2.5">
-          <span>🪪</span> Siswa & Kartu Barcode
-        </button>
-        <button onclick="switchMenu('absensi')" data-menu="absensi" class="side-btn w-full text-left px-3.5 py-2.5 rounded-xl font-medium text-slate-300 hover:bg-slate-800 flex items-center gap-2.5">
-          <span>📋</span> Absensi Siswa Per Kelas
-        </button>
-        <button onclick="switchMenu('soal')" data-menu="soal" class="side-btn w-full text-left px-3.5 py-2.5 rounded-xl font-medium text-slate-300 hover:bg-slate-800 flex items-center gap-2.5">
-          <span>📝</span> Bank Soal & Upload Word
-        </button>
-        <button onclick="switchMenu('berita')" data-menu="berita" class="side-btn admin-only w-full text-left px-3.5 py-2.5 rounded-xl font-medium text-slate-300 hover:bg-slate-800 flex items-center gap-2.5">
-          <span>📑</span> Berita Acara Asesmen
-        </button>
-        <button onclick="switchMenu('sk')" data-menu="sk" class="side-btn admin-only w-full text-left px-3.5 py-2.5 rounded-xl font-medium text-slate-300 hover:bg-slate-800 flex items-center gap-2.5">
-          <span>📜</span> SK Panitia Asesmen
-        </button>
-        <button onclick="switchMenu('share')" data-menu="share" class="side-btn w-full text-left px-3.5 py-2.5 rounded-xl font-medium text-slate-300 hover:bg-slate-800 flex items-center gap-2.5">
-          <span>🔗</span> Share Link ke Siswa
-        </button>
-        <button onclick="switchMenu('nilai')" data-menu="nilai" class="side-btn w-full text-left px-3.5 py-2.5 rounded-xl font-medium text-slate-300 hover:bg-slate-800 flex items-center gap-2.5">
-          <span>📈</span> Spreadsheet Hasil Nilai
-        </button>
+        <button onclick="switchMenu('dasbor')" data-menu="dasbor" class="side-btn w-full text-left px-3.5 py-2.5 rounded-xl font-medium bg-emerald-700 text-white flex items-center gap-2.5"><span>📊</span> Dasbor Utama</button>
+        <button onclick="switchMenu('status_kelas')" data-menu="status_kelas" class="side-btn w-full text-left px-3.5 py-2.5 rounded-xl font-medium text-slate-300 hover:bg-slate-800 flex items-center gap-2.5"><span>🚦</span> Status Peserta & Token</button>
+        <button onclick="switchMenu('profil')" data-menu="profil" class="side-btn admin-only w-full text-left px-3.5 py-2.5 rounded-xl font-medium text-slate-300 hover:bg-slate-800 flex items-center gap-2.5"><span>🏫</span> Profil, Akun Admin & Sheet</button>
+        <button onclick="switchMenu('guru')" data-menu="guru" class="side-btn admin-only w-full text-left px-3.5 py-2.5 rounded-xl font-medium text-slate-300 hover:bg-slate-800 flex items-center gap-2.5"><span>👨‍🏫</span> Guru, Mapel & Token Mapel</button>
+        <button onclick="switchMenu('siswa')" data-menu="siswa" class="side-btn admin-only w-full text-left px-3.5 py-2.5 rounded-xl font-medium text-slate-300 hover:bg-slate-800 flex items-center gap-2.5"><span>🪪</span> Siswa & Kartu Barcode</button>
+        <button onclick="switchMenu('absensi')" data-menu="absensi" class="side-btn w-full text-left px-3.5 py-2.5 rounded-xl font-medium text-slate-300 hover:bg-slate-800 flex items-center gap-2.5"><span>📋</span> Absensi Siswa Per Kelas</button>
+        <button onclick="switchMenu('soal')" data-menu="soal" class="side-btn w-full text-left px-3.5 py-2.5 rounded-xl font-medium text-slate-300 hover:bg-slate-800 flex items-center gap-2.5"><span>📝</span> Bank Soal & Upload Word</button>
+        <button onclick="switchMenu('berita')" data-menu="berita" class="side-btn admin-only w-full text-left px-3.5 py-2.5 rounded-xl font-medium text-slate-300 hover:bg-slate-800 flex items-center gap-2.5"><span>📑</span> Berita Acara Asesmen</button>
+        <button onclick="switchMenu('sk')" data-menu="sk" class="side-btn admin-only w-full text-left px-3.5 py-2.5 rounded-xl font-medium text-slate-300 hover:bg-slate-800 flex items-center gap-2.5"><span>📜</span> SK Panitia Asesmen</button>
+        <button onclick="switchMenu('share')" data-menu="share" class="side-btn w-full text-left px-3.5 py-2.5 rounded-xl font-medium text-slate-300 hover:bg-slate-800 flex items-center gap-2.5"><span>🔗</span> Share Link ke Siswa</button>
+        <button onclick="switchMenu('nilai')" data-menu="nilai" class="side-btn w-full text-left px-3.5 py-2.5 rounded-xl font-medium text-slate-300 hover:bg-slate-800 flex items-center gap-2.5"><span>📈</span> Spreadsheet Hasil Nilai</button>
         <div class="pt-3 border-t border-slate-800 space-y-2">
-          <button onclick="syncAdminFull(true)" class="w-full bg-slate-800 hover:bg-slate-700 text-emerald-400 text-xs font-bold py-2.5 rounded-xl">
-            ↻ Sinkronkan Cloud Sekarang
-          </button>
-          <button onclick="logoutAll()" class="w-full bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold py-2.5 rounded-xl">
-            Keluar / Halaman Siswa
-          </button>
+          <button onclick="syncAdminFull(true, true)" class="w-full bg-slate-800 hover:bg-slate-700 text-emerald-400 text-xs font-bold py-2.5 rounded-xl">↻ Sinkronkan Cloud Sekarang</button>
+          <button onclick="logoutAll()" class="w-full bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold py-2.5 rounded-xl">Keluar / Halaman Siswa</button>
         </div>
       </nav>
     </aside>
@@ -303,7 +267,7 @@
               <p class="text-xs text-slate-500">1 Mata Pelajaran = 1 Token Tetap (Berlaku untuk Kelas 7, 8, dan 9)</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-              <button onclick="syncAdminFull(true)" class="bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-2 rounded-xl text-xs font-bold">↻ Refresh Status</button>
+              <button onclick="syncAdminFull(true, true)" class="bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-2 rounded-xl text-xs font-bold">↻ Refresh Status</button>
               <button onclick="setStatusKelasTab('7')" data-skls="7" class="skls-tab-btn bg-emerald-700 text-white px-4 py-2 rounded-xl text-xs font-bold">Kelas 7</button>
               <button onclick="setStatusKelasTab('8')" data-skls="8" class="skls-tab-btn bg-slate-100 text-slate-700 px-4 py-2 rounded-xl text-xs font-bold">Kelas 8</button>
               <button onclick="setStatusKelasTab('9')" data-skls="9" class="skls-tab-btn bg-slate-100 text-slate-700 px-4 py-2 rounded-xl text-xs font-bold">Kelas 9</button>
@@ -390,7 +354,10 @@
               <div><label class="block font-semibold mb-1">Nama Kepala Sekolah</label><input id="profHeadmaster" type="text" class="w-full border rounded-xl p-2.5" /></div>
               <div><label class="block font-semibold mb-1">NIP Kepala Sekolah</label><input id="profNip" type="text" class="w-full border rounded-xl p-2.5" /></div>
               <div class="sm:col-span-2"><label class="block font-semibold mb-1">Tahun Pelajaran & Nama Kegiatan Asesmen</label><input id="profYear" type="text" class="w-full border rounded-xl p-2.5" /></div>
-              <div class="sm:col-span-2"><label class="block font-semibold mb-1">URL Web App Google Apps Script (`/exec`)</label><input id="inputWebhookUrl" type="url" required class="w-full border rounded-xl p-2.5 font-mono text-xs bg-slate-50" /></div>
+              <div class="sm:col-span-2">
+                <label class="block font-semibold mb-1 text-emerald-900">URL Web App Google Apps Script (`/exec`) — Otomatis Tersimpan Permanen</label>
+                <input id="inputWebhookUrl" type="url" required placeholder="https://script.google.com/macros/s/.../exec" class="w-full border-2 border-emerald-400 rounded-xl p-2.5 font-mono text-xs bg-emerald-50/40" />
+              </div>
             </div>
 
             <button type="submit" class="bg-emerald-700 hover:bg-emerald-800 text-white font-bold px-6 py-2.5 rounded-xl shadow">
@@ -543,15 +510,15 @@
         </div>
       </div>
 
-      <!-- MENU 6: BANK SOAL & UPLOAD WORD CERDAS (TABEL + GAMBAR + KUNCI OTOMATIS) -->
+      <!-- MENU 6: BANK SOAL & UPLOAD WORD CERDAS -->
       <div id="menu-soal" class="admin-panel hidden space-y-5">
         <div class="bg-emerald-900 text-white rounded-2xl p-4 shadow-md flex flex-wrap items-center justify-between gap-3 sticky top-2 z-30">
           <div class="space-y-0.5">
             <div class="flex flex-wrap items-center gap-2">
               <span class="font-bold text-sm sm:text-base">💾 Auto-Save Bank Soal Per Mapel</span>
-              <span id="soalDirtyBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-700 text-emerald-100">✅ Tersimpan Otomatis di Spreadsheet</span>
+              <span id="soalDirtyBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-700 text-emerald-100">✅ Tersimpan Permanen di Spreadsheet</span>
             </div>
-            <p class="text-xs text-emerald-200">Total Bank Soal Tersimpan: <b id="grandTotalSoalTop">0</b> soal (Target: 50 soal per mapel • Gambar & Tabel Word Otomatis Masuk)</p>
+            <p class="text-xs text-emerald-200">Total Seluruh Bank Soal di Spreadsheet: <b id="grandTotalSoalTop">0</b> soal</p>
           </div>
           <button id="btnSaveAllSoalTop" onclick="saveAllSoalToCloud(true)" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-lg transition">
             💾 Sinkron Ulang Semua Soal
@@ -562,10 +529,10 @@
         <div class="bg-blue-50 border-2 border-blue-300 rounded-2xl p-4 sm:p-5 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 class="font-bold text-base text-blue-950">📄 Upload Soal Word (`.docx`) — Otomatis Baca Tabel, Gambar & Kunci Jawaban</h2>
-              <p class="text-xs text-blue-800">Satu mapel 50 soal langsung tersimpan otomatis ke Spreadsheet saat file Word dipilih.</p>
+              <h2 class="font-bold text-base text-blue-950">📄 Upload Soal Word (`.docx`) — Otomatis Masuk 50 Soal, Tabel, Gambar & Kunci Jawaban</h2>
+              <p class="text-xs text-blue-800">Begitu file Word dipilih, seluruh soal langsung diproses dan tersimpan permanen ke Google Spreadsheet.</p>
             </div>
-            <button onclick="downloadTemplateWordInfo()" class="text-xs bg-blue-700 hover:bg-blue-800 text-white px-3 py-1.5 rounded-lg font-bold">Lihat Panduan Format Word</button>
+            <button onclick="downloadTemplateWordInfo()" class="text-xs bg-blue-700 hover:bg-blue-800 text-white px-3 py-1.5 rounded-lg font-bold">Panduan Format Word</button>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
@@ -582,7 +549,7 @@
             <div>
               <label class="block font-bold text-slate-700 mb-1">3. Mode Simpan Mapel Ini</label>
               <select id="wordUploadMode" class="w-full border-2 border-blue-300 rounded-xl p-2.5 bg-white font-bold text-emerald-900">
-                <option value="REPLACE">Ganti Soal Lama Mapel & Kelas Ini (Rekomendasi 50 Soal)</option>
+                <option value="REPLACE">Ganti Soal Lama Mapel & Kelas Ini (50 Soal)</option>
                 <option value="APPEND">Tambahkan ke Soal yang Sudah Ada</option>
               </select>
             </div>
@@ -590,9 +557,9 @@
 
           <div class="bg-white border border-blue-200 rounded-xl p-3 flex flex-col sm:flex-row items-center justify-between gap-3">
             <div class="text-xs text-slate-600 space-y-0.5">
-              <p class="font-bold text-slate-800">Mendukung Deteksi Kunci Jawaban Otomatis dari Word:</p>
-              <p>• Tulis <b>Kunci: B</b> / <b>Jawaban: C</b> di bawah opsi, ATAU beri tanda bintang <b>*B. Jawaban benar</b>, ATAU tebalkan (<b>Bold</b>) opsi yang benar.</p>
-              <p>• Tabel dan gambar di dalam soal Word langsung otomatis terpasang & tersimpan ke Google Drive.</p>
+              <p class="font-bold text-slate-800">Deteksi Kunci Jawaban Otomatis:</p>
+              <p>• Tulis <b>Kunci: B</b> / <b>Jawaban: C</b> di bawah opsi, ATAU beri bintang <b>*B.</b>, ATAU tebalkan (<b>Bold</b>) opsi yang benar.</p>
+              <p>• Mendukung nomor otomatis Word (Numbering), tabel soal, maupun gambar di dalam soal.</p>
             </div>
             <label class="cursor-pointer bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs px-4 py-3 rounded-xl shadow shrink-0 text-center w-full sm:w-auto">
               📂 PILIH FILE WORD (.DOCX)
@@ -604,9 +571,7 @@
         <!-- TOKEN MAPEL -->
         <div class="bg-amber-50 border border-amber-300 rounded-2xl p-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h3 class="font-bold text-sm text-amber-900">🔑 Token Ujian Mata Pelajaran (1 Mapel = 1 Token Tetap)</h3>
-            </div>
+            <div><h3 class="font-bold text-sm text-amber-900">🔑 Token Ujian Mata Pelajaran (1 Mapel = 1 Token Tetap)</h3></div>
             <div class="flex gap-2">
               <button onclick="randomizeCurrentMapelToken()" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold px-3 py-2 rounded-xl">🔄 Acak Token Baru</button>
               <button onclick="saveCurrentMapelToken()" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold px-3.5 py-2 rounded-xl">💾 Simpan Token</button>
@@ -629,7 +594,7 @@
               <div><label class="block text-xs font-semibold mb-1">Tipe Soal</label><select id="addSoalType" onchange="toggleAddSoalType()" class="w-full border rounded-xl p-2 bg-white"><option value="PG">Pilihan Ganda (PG)</option><option value="ESAI">Uraian / Esai</option></select></div>
             </div>
             <div>
-              <label class="block text-xs font-semibold mb-1">Pertanyaan / Isi Soal (Mendukung Teks & HTML Tabel)</label>
+              <label class="block text-xs font-semibold mb-1">Pertanyaan / Isi Soal</label>
               <textarea id="addSoalQuestion" rows="3" required placeholder="Ketik pertanyaan di sini..." class="w-full border rounded-xl p-2.5 bg-white"></textarea>
             </div>
 
@@ -681,7 +646,7 @@
               <button onclick="downloadSoalWord()" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-3 py-1.5 rounded-xl">⬇ Unduh Soal (Word)</button>
             </div>
           </div>
-          <div id="soalListContainer" class="space-y-3 max-h-[600px] overflow-y-auto"></div>
+          <div id="soalListContainer" class="space-y-3 max-h-[700px] overflow-y-auto"></div>
         </div>
       </div>
 
@@ -803,14 +768,8 @@
         <button onclick="closeLoginStaff()" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
       </div>
       <form onsubmit="handleStaffLogin(event)" class="space-y-3">
-        <div>
-          <label class="block text-xs font-semibold mb-1">Username</label>
-          <input id="staffUser" type="text" required autocomplete="off" placeholder="Masukkan username Anda" class="w-full border rounded-xl p-2.5 text-sm" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold mb-1">Password</label>
-          <input id="staffPass" type="password" required autocomplete="off" placeholder="Masukkan password Anda" class="w-full border rounded-xl p-2.5 text-sm" />
-        </div>
+        <div><label class="block text-xs font-semibold mb-1">Username</label><input id="staffUser" type="text" required autocomplete="off" placeholder="Masukkan username Anda" class="w-full border rounded-xl p-2.5 text-sm" /></div>
+        <div><label class="block text-xs font-semibold mb-1">Password</label><input id="staffPass" type="password" required autocomplete="off" placeholder="Masukkan password Anda" class="w-full border rounded-xl p-2.5 text-sm" /></div>
         <button type="submit" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-2.5 rounded-xl text-sm">Masuk Panel</button>
       </form>
     </div>
@@ -878,17 +837,22 @@
   </div>
 
   <script>
-    // TEMPELKAN URL WEB APP (/exec) GOOGLE APPS SCRIPT ANDA DI BAWAH INI AGAR TERTAUT PERMANEN:
+    // =========================================================================
+    // TEMPELKAN URL WEB APP (/exec) GOOGLE APPS SCRIPT ANDA DI BARIS DI BAWAH INI:
+    // =========================================================================
     const DEFAULT_WEBHOOK = "https://script.google.com/macros/s/AKfycbzvTOkLi-VWMnzr_Rwqu0U_bLuDPUSqN5DqMiDNjewIfTw8_z4AjkGIgZCSVvRXYk6j/exec";
 
     function resolveActiveWebhook() {
-      const saved = (localStorage.getItem('cbt_v4_webhook') || '').trim();
-      if (saved && saved.startsWith('https://script.google.com/')) return saved;
-      if (DEFAULT_WEBHOOK && DEFAULT_WEBHOOK.startsWith('https://script.google.com/')) {
-        localStorage.setItem('cbt_v4_webhook', DEFAULT_WEBHOOK);
-        return DEFAULT_WEBHOOK;
+      const urlParam = new URLSearchParams(window.location.search).get('webhook');
+      if (urlParam && urlParam.startsWith('https://script.google.com/')) {
+        localStorage.setItem('cbt_v4_webhook', urlParam.trim());
+        return urlParam.trim();
       }
-      return saved || DEFAULT_WEBHOOK;
+      if (DEFAULT_WEBHOOK && DEFAULT_WEBHOOK.startsWith('https://script.google.com/')) {
+        localStorage.setItem('cbt_v4_webhook', DEFAULT_WEBHOOK.trim());
+        return DEFAULT_WEBHOOK.trim();
+      }
+      return (localStorage.getItem('cbt_v4_webhook') || '').trim();
     }
 
     const DEFAULT_LOGO_MMT = "data:image/svg+xml;utf8," + encodeURIComponent(`
@@ -1099,7 +1063,6 @@
       try { localStorage.removeItem(getDraftStorageKey(nisn, mapelId)); } catch (e) {}
     }
 
-    // ==================== RENDER HTML SOAL AMAN (TABEL & TEKS WORD) ====================
     function renderSafeRichHtml(raw) {
       const str = String(raw || '').trim();
       if (!str) return '';
@@ -1122,7 +1085,7 @@
     // ==================== PENGIRIMAN DENGAN KONFIRMASI NYATA ====================
     async function postConfirmedJson(payload, maxRetries = 3) {
       const targetUrl = resolveActiveWebhook();
-      if (!targetUrl || targetUrl.includes("PASTE_URL")) {
+      if (!targetUrl || !targetUrl.startsWith("https://script.google.com/")) {
         throw new Error("URL Web App Google Apps Script belum diisi! Buka menu Profil, Akun Admin & Sheet lalu tempel URL /exec Anda.");
       }
 
@@ -1146,7 +1109,7 @@
       throw lastErr || new Error("Gagal terhubung ke Google Spreadsheet");
     }
 
-    async function postToCloud(payload, lockSeconds = 25) {
+    async function postToCloud(payload, lockSeconds = 15) {
       pauseCloudSyncUntil = Date.now() + (lockSeconds * 1000);
       saveLocalCache();
       try {
@@ -1161,7 +1124,7 @@
     async function syncPublicLight() {
       const badge = document.getElementById('syncBadge');
       const targetUrl = resolveActiveWebhook();
-      if (!targetUrl || targetUrl.includes("PASTE_URL")) {
+      if (!targetUrl || !targetUrl.startsWith("https://script.google.com/")) {
         if (badge) { badge.className = "text-[11px] sm:text-xs px-2 py-1 rounded-full bg-rose-600 text-white font-bold"; badge.textContent = "● URL Belum Diisi"; }
         refreshAllUI();
         return;
@@ -1193,7 +1156,7 @@
 
       const badge = document.getElementById('syncBadge');
       const targetUrl = resolveActiveWebhook();
-      if (!targetUrl || targetUrl.includes("PASTE_URL")) {
+      if (!targetUrl || !targetUrl.startsWith("https://script.google.com/")) {
         if (showAlert) alert("URL Web App (/exec) belum diisi! Silakan isi di menu Profil, Akun Admin & Sheet.");
         return;
       }
@@ -1205,15 +1168,13 @@
           if (data.schoolData && data.schoolData.name) STATE.schoolData = { ...STATE.schoolData, ...data.schoolData };
           if (Array.isArray(data.mapelList) && data.mapelList.length > 0) STATE.mapelList = ensureMapelSingleToken(data.mapelList);
           if (Array.isArray(data.siswaList) && data.siswaList.length > 0) STATE.siswaList = normalizeSiswaArray(data.siswaList);
-          if (!soalHasUnsavedChanges && !isUploadingBatchNow && Array.isArray(data.soalList)) {
-            STATE.soalList = data.soalList;
-          }
+          if (Array.isArray(data.soalList)) STATE.soalList = data.soalList;
           if (Array.isArray(data.hasilList)) STATE.hasilList = data.hasilList;
           if (Array.isArray(data.liveStatus)) STATE.liveStatus = data.liveStatus;
           saveLocalCache();
           if (badge) { badge.className = "text-[11px] sm:text-xs px-2 py-1 rounded-full bg-emerald-600 text-white font-bold"; badge.textContent = "● Terhubung Cloud"; }
           refreshAllUI();
-          if (showAlert) alert(`Sinkronisasi berhasil! Total soal di Spreadsheet: ${STATE.soalList.length} soal.`);
+          if (showAlert) alert(`Sinkronisasi berhasil! Total seluruh soal di Spreadsheet: ${STATE.soalList.length} soal.`);
         }
       } catch (err) {
         if (showAlert) alert("Gagal mengambil data dari Spreadsheet. Periksa URL Web App (/exec) Anda.");
@@ -1291,7 +1252,7 @@
       }
     }
 
-    // ==================== PORTAL SISWA (MOBILE & ANDROID OPTIMAL) ====================
+    // ==================== PORTAL SISWA ====================
     function filterSiswaByKelas() {
       const kls = normalizeKelasValue(document.getElementById('loginKelas').value, '');
       const sel = document.getElementById('loginSelectSiswa');
@@ -1738,7 +1699,7 @@
       isEditingRoomToken = false;
       renderMapelTable();
       loadTokenBoxValues();
-      await postToCloud({ action: 'saveMapel', mapelList: STATE.mapelList }, 30);
+      await postToCloud({ action: 'saveMapel', mapelList: STATE.mapelList }, 25);
       alert(`Token untuk ${STATE.mapelList[idx].name} tersimpan menjadi "${newTok}".`);
     }
 
@@ -2185,7 +2146,7 @@
 
     function saveAbsensiToCloud() { saveLocalCache(); alert("Data absensi tersimpan!"); }
 
-    // ==================== BANK SOAL & WORD RICH PARSER (TABEL + GAMBAR + KUNCI) ====================
+    // ==================== BANK SOAL & WORD PARSER (50 SOAL + TABEL + GAMBAR) ====================
     function updateSoalDirtyUI(isDirty, customText = '') {
       soalHasUnsavedChanges = isDirty;
       const badge = document.getElementById('soalDirtyBadge');
@@ -2195,7 +2156,7 @@
       badge.className = isDirty
         ? "text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-950 animate-pulse"
         : "text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-700 text-emerald-100";
-      badge.textContent = customText || (isDirty ? "⏳ Sedang Menyimpan Otomatis..." : "✅ Tersimpan Otomatis di Spreadsheet");
+      badge.textContent = customText || (isDirty ? "⏳ Sedang Menyimpan Otomatis..." : "✅ Tersimpan Permanen di Spreadsheet");
     }
 
     function toggleAddSoalType() {
@@ -2224,7 +2185,6 @@
       const file = event.target.files[0];
       if (!file) return;
       isUploadingImageNow = true;
-      pauseCloudSyncUntil = Date.now() + 90000;
       const btnSaveSingle = document.getElementById('btnSubmitSingleSoal');
       if (btnSaveSingle) { btnSaveSingle.disabled = true; btnSaveSingle.textContent = "⏳ Mengunggah Gambar ke Drive..."; }
 
@@ -2271,7 +2231,6 @@
     async function sendSoalListInConfirmedBatches(listToSend, showFinalAlert = true, replaceInfo = null) {
       if (isUploadingBatchNow) return false;
       isUploadingBatchNow = true;
-      pauseCloudSyncUntil = Date.now() + 240000;
       updateSoalDirtyUI(true, "⏳ Memproses gambar & mengirim ke Spreadsheet...");
 
       const btnTop = document.getElementById('btnSaveAllSoalTop');
@@ -2279,15 +2238,14 @@
 
       try {
         if (!Array.isArray(listToSend) || listToSend.length === 0) {
-          updateSoalDirtyUI(false, "✅ Tersimpan Otomatis di Spreadsheet");
+          updateSoalDirtyUI(false, "✅ Tersimpan Permanen di Spreadsheet");
           return true;
         }
 
-        // Langkah A: Jika ada soal yang membawa gambar base64 dari Word, unggah dulu ke Google Drive satu per satu agar pasti muncul di HP siswa
         const preparedList = [];
         for (let i = 0; i < listToSend.length; i++) {
           const q = { ...listToSend[i] };
-          q.id = String(q.id || `Q_${Date.now()}_${i}_${Math.random().toString(36).slice(2, 6)}`);
+          q.id = String(q.id || `Q_${Date.now()}_${i}_${Math.random().toString(36).slice(2, 7)}`);
           if (q.image && q.image.startsWith('data:image')) {
             updateSoalDirtyUI(true, `⏳ Mengunggah gambar soal ke-${i + 1} ke Google Drive...`);
             try {
@@ -2303,46 +2261,41 @@
             }
           }
           preparedList.push(q);
-          // Perbarui juga di STATE lokal agar link Drive langsung terpasang
-          const localIdx = STATE.soalList.findIndex(x => String(x.id) === String(q.id));
-          if (localIdx > -1) STATE.soalList[localIdx].image = q.image;
         }
 
-        // Langkah B: Jika mode REPLACE per mapel & kelas, bersihkan soal lama mapel tersebut pada batch pertama
+        // Kirim dalam batch 25 soal: batch 1 pakai replaceMapelSoal (jika mode REPLACE), batch berikutnya pakai saveSoal
         const chunkSize = 25;
-        let lastSheetTotal = STATE.soalList.length;
-
         for (let i = 0; i < preparedList.length; i += chunkSize) {
           const chunk = preparedList.slice(i, i + chunkSize);
           const sentSoFar = Math.min(i + chunkSize, preparedList.length);
           updateSoalDirtyUI(true, `⏳ Auto-Save soal ${sentSoFar} / ${preparedList.length} ke Spreadsheet...`);
-          pauseCloudSyncUntil = Date.now() + 180000;
 
-          const actionType = (i === 0 && replaceInfo) ? 'replaceMapelSoal' : 'saveSoal';
-          const payload = (i === 0 && replaceInfo)
-            ? { action: actionType, mapelId: replaceInfo.mapelId, kelas: replaceInfo.kelas, soalList: chunk }
-            : { action: actionType, soalList: chunk };
+          const isFirstReplace = (i === 0 && replaceInfo);
+          const payload = isFirstReplace
+            ? { action: 'replaceMapelSoal', mapelId: replaceInfo.mapelId, kelas: replaceInfo.kelas, soalList: chunk }
+            : { action: 'saveSoal', soalList: chunk };
 
-          const resData = await postConfirmedJson(payload, 3);
-          if (resData && typeof resData.totalSoalInSheet === 'number') {
-            lastSheetTotal = resData.totalSoalInSheet;
-          }
+          await postConfirmedJson(payload, 3);
         }
 
-        saveLocalCache();
+        isUploadingBatchNow = false;
+        soalHasUnsavedChanges = false;
+        pauseCloudSyncUntil = 0;
+
+        await syncAdminFull(false, true);
         renderSoalList();
-        updateSoalDirtyUI(false, `✅ Tersimpan Permanen (${lastSheetTotal} soal di Sheet)`);
+        updateSoalDirtyUI(false, `✅ Tersimpan Permanen (${STATE.soalList.length} soal di Sheet)`);
+
         if (showFinalAlert) {
-          alert(`SUKSES AUTO-SAVE!\n• Soal berhasil diunggah: ${preparedList.length} soal (termasuk tabel, gambar & kunci jawaban)\n• Total seluruh bank soal di Spreadsheet: ${lastSheetTotal} soal`);
+          alert(`SUKSES AUTO-SAVE!\n• Soal berhasil diunggah: ${preparedList.length} soal\n• Total seluruh bank soal di Spreadsheet: ${STATE.soalList.length} soal`);
         }
         return true;
       } catch (err) {
         updateSoalDirtyUI(true, "⚠️ Gagal Kirim - Klik Sinkron Ulang");
-        alert(`GANGGUAN JARINGAN SAAT MENYIMPAN:\n${err.message}\n\nData di layar Anda MASIH AMAN. Klik tombol "Sinkron Ulang Semua Soal" di bagian atas.`);
+        alert(`GANGGUAN JARINGAN:\n${err.message}\n\nKlik tombol "Sinkron Ulang Semua Soal" di bagian atas.`);
         return false;
       } finally {
         isUploadingBatchNow = false;
-        pauseCloudSyncUntil = Date.now() + 30000;
         if (btnTop) btnTop.disabled = false;
       }
     }
@@ -2423,7 +2376,8 @@
       if (!confirm("Hapus soal ini?")) return;
       STATE.soalList = STATE.soalList.filter(s => String(s.id) !== String(id));
       renderSoalList();
-      await postToCloud({ action: 'deleteSoalIds', ids: [String(id)] }, 30);
+      await postToCloud({ action: 'deleteSoalIds', ids: [String(id)] }, 10);
+      await syncAdminFull(false, true);
     }
 
     async function deleteFilteredSoalBulk() {
@@ -2434,7 +2388,8 @@
       const idSet = new Set(idsToDelete);
       STATE.soalList = STATE.soalList.filter(s => !idSet.has(String(s.id)));
       renderSoalList();
-      await postToCloud({ action: 'deleteSoalIds', ids: idsToDelete }, 30);
+      await postToCloud({ action: 'deleteSoalIds', ids: idsToDelete }, 10);
+      await syncAdminFull(false, true);
       alert(`${idsToDelete.length} soal berhasil dihapus dari Spreadsheet.`);
     }
 
@@ -2459,7 +2414,7 @@
         container.innerHTML = `<div class="text-center p-6 text-xs text-slate-500 bg-slate-50 rounded-xl border border-dashed">Belum ada soal pada filter ini.</div>`;
         return;
       }
-      list.slice(0, 300).forEach((s, idx) => {
+      list.forEach((s, idx) => {
         const imgTag = s.image ? `<img src="${s.image}" class="h-28 rounded border my-1.5 object-contain bg-white p-1" />` : '';
         const opsiTxt = s.type === 'PG' && s.options
           ? `<div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 mt-2 text-slate-700">
@@ -2503,22 +2458,21 @@
 
     function downloadTemplateWordInfo() {
       alert(
-        "PANDUAN FORMAT WORD (.DOCX) - MENDUKUNG TABEL, GAMBAR & KUNCI OTOMATIS:\n\n" +
-        "1. Perhatikan tabel berikut ini!\n" +
-        "[Sisipkan Tabel atau Gambar langsung di bawah pertanyaan]\n" +
+        "PANDUAN FORMAT WORD (.DOCX):\n\n" +
+        "1. Pertanyaan nomor satu...\n" +
         "A. Pilihan pertama\n" +
         "B. Pilihan kedua\n" +
         "C. Pilihan ketiga\n" +
         "D. Pilihan keempat\n" +
         "Kunci: B\n\n" +
-        "CATATAN DETEKSI KUNCI OTOMATIS:\n" +
-        "• Anda boleh menulis 'Kunci: B' atau 'Jawaban: B' di bawah opsi D,\n" +
-        "• ATAU memberi tanda bintang '*B. Pilihan kedua',\n" +
-        "• ATAU menebalkan (Bold) huruf/teks opsi yang benar di Word."
+        "DETEKSI KUNCI JAWABAN OTOMATIS:\n" +
+        "• Tulis 'Kunci: B' atau 'Jawaban: B' di bawah opsi D,\n" +
+        "• ATAU beri tanda bintang '*B. Pilihan kedua',\n" +
+        "• ATAU tebalkan (Bold) opsi yang benar."
       );
     }
 
-    // ==================== PARSER WORD HTML CERDAS (TABEL + GAMBAR + KUNCI OTOMATIS) ====================
+    // ==================== PARSER WORD 50 SOAL ====================
     function handleWordUpload(event) {
       const file = event.target.files[0];
       if (!file) return;
@@ -2527,7 +2481,7 @@
       const uploadMode = document.getElementById('wordUploadMode').value;
       const batchStamp = Date.now();
 
-      updateSoalDirtyUI(true, "⏳ Membaca teks, tabel & gambar dari file Word...");
+      updateSoalDirtyUI(true, "⏳ Membaca 50 soal, tabel & gambar dari Word...");
 
       const reader = new FileReader();
       reader.onload = function(e) {
@@ -2537,7 +2491,7 @@
 
           const importedList = [];
           let current = null;
-          let sectionState = 'QUESTION'; // QUESTION | OPT_A | OPT_B | OPT_C | OPT_D
+          let sectionState = 'QUESTION';
 
           const finalizeCurrentQuestion = () => {
             if (!current) return;
@@ -2551,7 +2505,7 @@
           };
 
           const createQuestionSkeleton = (initialHtml) => {
-            const uniqueId = `W_${mapelId}_K${kelas}_${batchStamp}_${String(importedList.length + 1).padStart(3, '0')}`;
+            const uniqueId = `W_${mapelId}_K${kelas}_${batchStamp}_${String(importedList.length + 1).padStart(3, '0')}_${Math.random().toString(36).slice(2, 5)}`;
             return {
               id: uniqueId,
               type: 'PG',
@@ -2565,36 +2519,78 @@
             };
           };
 
-          // Telusuri setiap elemen tingkat atas dari hasil konversi Word (<p>, <table>, <ol>, <ul>, dll)
+          const parseInlineOptionsFromLine = (rawText) => {
+            if (/\bA\s*[\.\)]\s*.+\bB\s*[\.\)]\s*/i.test(rawText)) {
+              const parts = rawText.split(/(?=\*?\b[A-D]\s*[\.\)]\s*)/i);
+              let matchedAny = false;
+              parts.forEach(p => {
+                const m = p.trim().match(/^(\*)?\s*([A-D])\s*[\.\)]\s*([\s\S]+)$/i);
+                if (m && current) {
+                  const letter = m[2].toUpperCase();
+                  current.options[letter] = m[3].trim();
+                  if (m[1]) current.answer = letter;
+                  matchedAny = true;
+                }
+              });
+              return matchedAny;
+            }
+            return false;
+          };
+
           const topNodes = Array.from(wrapper.children);
 
           topNodes.forEach((node) => {
             const tag = node.tagName ? node.tagName.toUpperCase() : '';
 
-            // 1. Jika elemen adalah TABEL dari Word: masukkan utuh ke pertanyaan soal aktif!
             if (tag === 'TABLE') {
+              const firstCellText = (node.querySelector('td, th')?.textContent || '').trim();
+              if (/^\d{1,3}[\.\)]?$/.test(firstCellText) && node.rows && node.rows.length >= 2) {
+                Array.from(node.rows).forEach((tr) => {
+                  const cells = Array.from(tr.cells);
+                  if (cells.length < 2) return;
+                  const c0 = (cells[0].textContent || '').trim();
+                  const c1Html = cells[1].innerHTML.trim();
+                  const c1Text = (cells[1].textContent || '').trim();
+                  if (/^\d{1,3}[\.\)]?$/.test(c0) && c1Text) {
+                    finalizeCurrentQuestion();
+                    current = createQuestionSkeleton('');
+                    const lines = c1Html.split(/<\/p>|<br\s*\/?>/i).map(x => x.replace(/^<p[^>]*>/i, '').trim()).filter(Boolean);
+                    lines.forEach(lineHtml => {
+                      const tmp = document.createElement('div');
+                      tmp.innerHTML = lineHtml;
+                      const txt = (tmp.textContent || '').replace(/\u00A0/g, ' ').trim();
+                      const keyM = txt.match(/^(?:kunci\s*jawaban|kunci|jawaban|ans)\s*[:=\-]\s*([A-D])\b/i);
+                      const optM = txt.match(/^(\*)?\s*([A-D])\s*[\.\)]\s*([\s\S]*)$/i);
+                      if (keyM) {
+                        current.answer = keyM[1].toUpperCase();
+                      } else if (optM) {
+                        const l = optM[2].toUpperCase();
+                        current.options[l] = lineHtml.replace(/^(\s|<[^>]+>)*\*?\s*[A-D]\s*[\.\)]\s*/i, '').trim() || optM[3].trim();
+                        if (optM[1] || /^(\s)*<(strong|b)\b/i.test(lineHtml)) current.answer = l;
+                      } else {
+                        current.question += `<p>${lineHtml}</p>`;
+                      }
+                    });
+                  }
+                });
+                return;
+              }
+
               if (current) {
                 const tableImg = node.querySelector('img');
-                if (tableImg && !current.image) {
-                  current.image = tableImg.getAttribute('src') || '';
-                }
+                if (tableImg && !current.image) current.image = tableImg.getAttribute('src') || '';
                 current.question += node.outerHTML;
               }
               return;
             }
 
-            // 2. Jika elemen mengandung GAMBAR dari Word
             const imgs = Array.from(node.querySelectorAll('img'));
             if (imgs.length > 0 && current) {
               const firstSrc = imgs[0].getAttribute('src') || '';
-              if (firstSrc && !current.image) {
-                current.image = firstSrc;
-              }
-              // Hapus tag <img> dari HTML teks agar tidak dobel dengan kolom image
+              if (firstSrc && !current.image) current.image = firstSrc;
               imgs.forEach(im => im.remove());
             }
 
-            // 3. Jika Word memakai daftar bernomor otomatis (<ol><li>...</li></ol>)
             if (tag === 'OL') {
               Array.from(node.querySelectorAll(':scope > li')).forEach((li) => {
                 const liImg = li.querySelector('img');
@@ -2603,11 +2599,31 @@
                   extractedImg = liImg.getAttribute('src') || '';
                   liImg.remove();
                 }
-                const liTxt = (li.textContent || '').trim();
+                const liTxt = (li.textContent || '').replace(/\u00A0/g, ' ').trim();
                 const liHtml = li.innerHTML.trim();
                 if (!liTxt && !extractedImg) return;
 
-                // Cek apakah <li> ini adalah opsi A/B/C/D atau nomor soal baru
+                const nestedOl = li.querySelector('ol');
+                if (nestedOl) {
+                  const cloneLi = li.cloneNode(true);
+                  const sub = cloneLi.querySelector('ol');
+                  if (sub) sub.remove();
+                  finalizeCurrentQuestion();
+                  current = createQuestionSkeleton(`<p>${cloneLi.innerHTML.trim()}</p>`);
+                  if (extractedImg) current.image = extractedImg;
+                  const letters = ['A', 'B', 'C', 'D'];
+                  Array.from(nestedOl.querySelectorAll(':scope > li')).forEach((optLi, oIdx) => {
+                    if (oIdx < 4) {
+                      const oHtml = optLi.innerHTML.trim();
+                      const oTxt = (optLi.textContent || '').trim();
+                      current.options[letters[oIdx]] = oHtml.replace(/^(\s|<[^>]+>)*\*?\s*[A-D]\s*[\.\)]\s*/i, '').trim() || oTxt;
+                      if (/^\*/.test(oTxt) || /<(strong|b)\b/i.test(oHtml)) current.answer = letters[oIdx];
+                    }
+                  });
+                  sectionState = 'OPT_D';
+                  return;
+                }
+
                 const optMatch = liTxt.match(/^(\*)?\s*([A-D])\s*[\.\)]\s*([\s\S]*)$/i);
                 if (optMatch && current) {
                   const hasStar = Boolean(optMatch[1]);
@@ -2626,36 +2642,36 @@
               return;
             }
 
-            // 4. Paragraf standar (<p>, <div>, <h1>-<h6>)
             const rawText = (node.textContent || '').replace(/\u00A0/g, ' ').trim();
             const rawHtml = node.innerHTML.trim();
             if (!rawText) return;
 
-            // Cek apakah baris adalah KUNCI JAWABAN (misal: "Kunci: B", "Jawaban : C", "Kunci Jawaban = D")
             const keyMatch = rawText.match(/^(?:kunci\s*jawaban|kunci|jawaban|ans|answer)\s*[:=\-]\s*([A-D])\b/i);
             if (keyMatch && current) {
               current.answer = keyMatch[1].toUpperCase();
               return;
             }
 
-            // Cek pedoman esai
             const essayKeyMatch = rawText.match(/^(?:kunci\s*jawaban|kunci|pedoman|jawaban)\s*[:=\-]\s*(.+)$/i);
             if (essayKeyMatch && current && current.type === 'ESAI') {
               current.essayKey = essayKeyMatch[1].trim();
               return;
             }
 
-            // Cek apakah awal NOMOR SOAL BARU (misal: "1. ...", "50) ...", "No. 1 ...")
-            const qNumMatch = rawText.match(/^(?:no\.?\s*)?(\d{1,3})\s*[\.\)]\s+([\s\S]*)$/i);
+            const qNumMatch = rawText.match(/^(?:no\.?\s*)?(\d{1,3})\s*[\.\)]\s*([^\d\.\)][\s\S]*)$/i);
             if (qNumMatch) {
               finalizeCurrentQuestion();
-              const cleanedQuestionHtml = rawHtml.replace(/^(\s|<[^>]+>)*(?:no\.?\s*)?\d{1,3}\s*[\.\)]\s+/i, '').trim();
+              const cleanedQuestionHtml = rawHtml.replace(/^(\s|<[^>]+>)*(?:no\.?\s*)?\d{1,3}\s*[\.\)]\s*/i, '').trim();
               current = createQuestionSkeleton(`<p>${cleanedQuestionHtml || qNumMatch[2]}</p>`);
               sectionState = 'QUESTION';
               return;
             }
 
-            // Cek apakah baris PILIHAN GANDA (misal: "A. ...", "*B. ...", "C) ...")
+            if (current && parseInlineOptionsFromLine(rawText)) {
+              sectionState = 'OPT_D';
+              return;
+            }
+
             const optMatch = rawText.match(/^(\*)?\s*([A-D])\s*[\.\)]\s*([\s\S]*)$/i);
             if (optMatch && current) {
               const hasStar = Boolean(optMatch[1]);
@@ -2664,19 +2680,14 @@
               current.options[letter] = cleanedOptHtml || optMatch[3].trim();
               sectionState = 'OPT_' + letter;
 
-              // Deteksi otomatis jawaban benar jika diberi bintang (*) atau ditebalkan (<strong>/<b>) di Word
               const isBoldOption = /^(\s)*<(strong|b)\b/i.test(rawHtml) && !/<\/(strong|b)>[\s\S]+<(strong|b)>/i.test(rawHtml);
-              if (hasStar || isBoldOption) {
-                current.answer = letter;
-              }
+              if (hasStar || isBoldOption) current.answer = letter;
               return;
             }
 
-            // Jika baris lanjutan (misal paragraf ke-2 dari soal atau lanjutan opsi)
             if (current) {
-              if (sectionState === 'QUESTION') {
-                current.question += `<p>${rawHtml}</p>`;
-              } else if (sectionState.startsWith('OPT_')) {
+              if (sectionState === 'QUESTION') current.question += `<p>${rawHtml}</p>`;
+              else if (sectionState.startsWith('OPT_')) {
                 const optKey = sectionState.replace('OPT_', '');
                 current.options[optKey] += `<br>${rawHtml}`;
               }
@@ -2687,26 +2698,18 @@
           event.target.value = "";
 
           if (importedList.length === 0) {
-            updateSoalDirtyUI(false, "✅ Tersimpan Otomatis di Spreadsheet");
+            updateSoalDirtyUI(false, "✅ Tersimpan Permanen di Spreadsheet");
             return alert("Tidak ada soal yang terbaca dari file Word! Pastikan setiap soal diawali nomor (contoh: 1. Pertanyaan...).");
           }
 
-          // Perbarui STATE lokal sesuai mode (Ganti Mapel atau Tambah)
-          if (uploadMode === 'REPLACE') {
-            STATE.soalList = STATE.soalList.filter(s => !(isSameMapelRecord(mapelId, s) && normalizeKelasValue(s.kelas) === kelas));
-          }
-          STATE.soalList = [...STATE.soalList, ...importedList];
-
           document.getElementById('soalFilterMapel').value = mapelId;
           document.getElementById('soalFilterKelas').value = kelas;
-          renderSoalList();
 
-          // Langsung Auto-Save ke Google Spreadsheet (termasuk unggah semua gambar ke Google Drive)
           const replaceMeta = uploadMode === 'REPLACE' ? { mapelId, kelas } : null;
           await sendSoalListInConfirmedBatches(importedList, true, replaceMeta);
         }).catch(err => {
           event.target.value = "";
-          updateSoalDirtyUI(false, "✅ Tersimpan Otomatis di Spreadsheet");
+          updateSoalDirtyUI(false, "✅ Tersimpan Permanen di Spreadsheet");
           alert("Gagal memproses file Word: " + err.message);
         });
       };
