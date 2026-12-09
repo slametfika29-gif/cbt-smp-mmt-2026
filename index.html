@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes" />
   <meta name="theme-color" content="#065f46" />
-  <title>CBT SMP MMT KEBUN DALAM - Asesmen Online v4.3</title>
+  <title>CBT SMP MMT KEBUN DALAM - Asesmen Online v4.5</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -529,8 +529,8 @@
         <div class="bg-blue-50 border-2 border-blue-300 rounded-2xl p-4 sm:p-5 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 class="font-bold text-base text-blue-950">📄 Upload Soal Word (`.docx`) — Otomatis Masuk 50 Soal, Tabel, Gambar & Kunci Jawaban</h2>
-              <p class="text-xs text-blue-800">Begitu file Word dipilih, seluruh soal langsung diproses dan tersimpan permanen ke Google Spreadsheet.</p>
+              <h2 class="font-bold text-base text-blue-950">📄 Upload Soal Word (`.docx`) — Otomatis Masuk Sesuai Jumlah Soal Word</h2>
+              <p class="text-xs text-blue-800">Begitu file Word dipilih, seluruh soal (PG, Esai, Tabel, Gambar & Kunci Jawaban) otomatis terbaca penuh dan tersimpan ke Spreadsheet.</p>
             </div>
             <button onclick="downloadTemplateWordInfo()" class="text-xs bg-blue-700 hover:bg-blue-800 text-white px-3 py-1.5 rounded-lg font-bold">Panduan Format Word</button>
           </div>
@@ -549,7 +549,7 @@
             <div>
               <label class="block font-bold text-slate-700 mb-1">3. Mode Simpan Mapel Ini</label>
               <select id="wordUploadMode" class="w-full border-2 border-blue-300 rounded-xl p-2.5 bg-white font-bold text-emerald-900">
-                <option value="REPLACE">Ganti Soal Lama Mapel & Kelas Ini (50 Soal)</option>
+                <option value="REPLACE">Ganti Soal Lama Mapel & Kelas Ini</option>
                 <option value="APPEND">Tambahkan ke Soal yang Sudah Ada</option>
               </select>
             </div>
@@ -557,9 +557,9 @@
 
           <div class="bg-white border border-blue-200 rounded-xl p-3 flex flex-col sm:flex-row items-center justify-between gap-3">
             <div class="text-xs text-slate-600 space-y-0.5">
-              <p class="font-bold text-slate-800">Deteksi Kunci Jawaban Otomatis:</p>
-              <p>• Tulis <b>Kunci: B</b> / <b>Jawaban: C</b> di bawah opsi, ATAU beri bintang <b>*B.</b>, ATAU tebalkan (<b>Bold</b>) opsi yang benar.</p>
-              <p>• Mendukung nomor otomatis Word (Numbering), tabel soal, maupun gambar di dalam soal.</p>
+              <p class="font-bold text-slate-800">Deteksi Kunci Jawaban & Penomoran Otomatis:</p>
+              <p>• Mendukung nomor manual (`1.`, `1)`, `No. 1`) maupun nomor otomatis Word (Numbering), tabel, dan gambar.</p>
+              <p>• Kunci jawaban terdeteksi dari <b>Kunci: B</b> / <b>Jawaban: C</b>, tanda bintang <b>*B.</b>, atau opsi yang di-<b>Bold</b>.</p>
             </div>
             <label class="cursor-pointer bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs px-4 py-3 rounded-xl shadow shrink-0 text-center w-full sm:w-auto">
               📂 PILIH FILE WORD (.DOCX)
@@ -2146,7 +2146,7 @@
 
     function saveAbsensiToCloud() { saveLocalCache(); alert("Data absensi tersimpan!"); }
 
-    // ==================== BANK SOAL & WORD PARSER (50 SOAL + TABEL + GAMBAR) ====================
+    // ==================== BANK SOAL & WORD PARSER LENGKAP ====================
     function updateSoalDirtyUI(isDirty, customText = '') {
       soalHasUnsavedChanges = isDirty;
       const badge = document.getElementById('soalDirtyBadge');
@@ -2231,7 +2231,7 @@
     async function sendSoalListInConfirmedBatches(listToSend, showFinalAlert = true, replaceInfo = null) {
       if (isUploadingBatchNow) return false;
       isUploadingBatchNow = true;
-      updateSoalDirtyUI(true, "⏳ Memproses gambar & mengirim ke Spreadsheet...");
+      updateSoalDirtyUI(true, `⏳ Menyiapkan ${listToSend.length} soal untuk dikirim ke Spreadsheet...`);
 
       const btnTop = document.getElementById('btnSaveAllSoalTop');
       if (btnTop) btnTop.disabled = true;
@@ -2263,12 +2263,12 @@
           preparedList.push(q);
         }
 
-        // Kirim dalam batch 25 soal: batch 1 pakai replaceMapelSoal (jika mode REPLACE), batch berikutnya pakai saveSoal
-        const chunkSize = 25;
+        // Kirim dalam batch besar (200 soal sekali kirim) agar seluruh soal masuk utuh tanpa terpotong
+        const chunkSize = 200;
         for (let i = 0; i < preparedList.length; i += chunkSize) {
           const chunk = preparedList.slice(i, i + chunkSize);
           const sentSoFar = Math.min(i + chunkSize, preparedList.length);
-          updateSoalDirtyUI(true, `⏳ Auto-Save soal ${sentSoFar} / ${preparedList.length} ke Spreadsheet...`);
+          updateSoalDirtyUI(true, `⏳ Menyimpan ${sentSoFar} / ${preparedList.length} soal ke Spreadsheet...`);
 
           const isFirstReplace = (i === 0 && replaceInfo);
           const payload = isFirstReplace
@@ -2287,7 +2287,13 @@
         updateSoalDirtyUI(false, `✅ Tersimpan Permanen (${STATE.soalList.length} soal di Sheet)`);
 
         if (showFinalAlert) {
-          alert(`SUKSES AUTO-SAVE!\n• Soal berhasil diunggah: ${preparedList.length} soal\n• Total seluruh bank soal di Spreadsheet: ${STATE.soalList.length} soal`);
+          const filteredNow = getFilteredSoalList();
+          alert(
+            `SUKSES UPLOAD & AUTO-SAVE!\n` +
+            `• Soal terbaca dari file Word: ${preparedList.length} soal\n` +
+            `• Tersimpan pada Mapel & Kelas ini: ${filteredNow.length} soal\n` +
+            `• Total seluruh bank soal di Spreadsheet: ${STATE.soalList.length} soal`
+          );
         }
         return true;
       } catch (err) {
@@ -2472,7 +2478,7 @@
       );
     }
 
-    // ==================== PARSER WORD 50 SOAL ====================
+    // ==================== PARSER WORD UNIVERSAL (SEMUA SOAL MASUK PENUH) ====================
     function handleWordUpload(event) {
       const file = event.target.files[0];
       if (!file) return;
@@ -2481,7 +2487,7 @@
       const uploadMode = document.getElementById('wordUploadMode').value;
       const batchStamp = Date.now();
 
-      updateSoalDirtyUI(true, "⏳ Membaca 50 soal, tabel & gambar dari Word...");
+      updateSoalDirtyUI(true, "⏳ Membaca seluruh soal, tabel & gambar dari file Word...");
 
       const reader = new FileReader();
       reader.onload = function(e) {
@@ -2505,7 +2511,7 @@
           };
 
           const createQuestionSkeleton = (initialHtml) => {
-            const uniqueId = `W_${mapelId}_K${kelas}_${batchStamp}_${String(importedList.length + 1).padStart(3, '0')}_${Math.random().toString(36).slice(2, 5)}`;
+            const uniqueId = `W_${mapelId}_K${kelas}_${batchStamp}_${String(importedList.length + 1).padStart(3, '0')}_${Math.random().toString(36).slice(2, 6)}`;
             return {
               id: uniqueId,
               type: 'PG',
@@ -2537,10 +2543,14 @@
             return false;
           };
 
-          const topNodes = Array.from(wrapper.children);
+          const processBlockNode = (node) => {
+            if (!node || !node.tagName) return;
+            const tag = node.tagName.toUpperCase();
 
-          topNodes.forEach((node) => {
-            const tag = node.tagName ? node.tagName.toUpperCase() : '';
+            if (tag === 'DIV' || tag === 'SECTION' || tag === 'BLOCKQUOTE') {
+              Array.from(node.children).forEach(child => processBlockNode(child));
+              return;
+            }
 
             if (tag === 'TABLE') {
               const firstCellText = (node.querySelector('td, th')?.textContent || '').trim();
@@ -2560,12 +2570,12 @@
                       tmp.innerHTML = lineHtml;
                       const txt = (tmp.textContent || '').replace(/\u00A0/g, ' ').trim();
                       const keyM = txt.match(/^(?:kunci\s*jawaban|kunci|jawaban|ans)\s*[:=\-]\s*([A-D])\b/i);
-                      const optM = txt.match(/^(\*)?\s*([A-D])\s*[\.\)]\s*([\s\S]*)$/i);
+                      const optM = txt.match(/^(\*)?\s*\(?([A-D])\s*[\.\)]\s*([\s\S]*)$/i);
                       if (keyM) {
                         current.answer = keyM[1].toUpperCase();
                       } else if (optM) {
                         const l = optM[2].toUpperCase();
-                        current.options[l] = lineHtml.replace(/^(\s|<[^>]+>)*\*?\s*[A-D]\s*[\.\)]\s*/i, '').trim() || optM[3].trim();
+                        current.options[l] = lineHtml.replace(/^(\s|<[^>]+>)*\*?\s*\(?[A-D]\s*[\.\)]\s*/i, '').trim() || optM[3].trim();
                         if (optM[1] || /^(\s)*<(strong|b)\b/i.test(lineHtml)) current.answer = l;
                       } else {
                         current.question += `<p>${lineHtml}</p>`;
@@ -2616,7 +2626,7 @@
                     if (oIdx < 4) {
                       const oHtml = optLi.innerHTML.trim();
                       const oTxt = (optLi.textContent || '').trim();
-                      current.options[letters[oIdx]] = oHtml.replace(/^(\s|<[^>]+>)*\*?\s*[A-D]\s*[\.\)]\s*/i, '').trim() || oTxt;
+                      current.options[letters[oIdx]] = oHtml.replace(/^(\s|<[^>]+>)*\*?\s*\(?[A-D]\s*[\.\)]\s*/i, '').trim() || oTxt;
                       if (/^\*/.test(oTxt) || /<(strong|b)\b/i.test(oHtml)) current.answer = letters[oIdx];
                     }
                   });
@@ -2624,11 +2634,11 @@
                   return;
                 }
 
-                const optMatch = liTxt.match(/^(\*)?\s*([A-D])\s*[\.\)]\s*([\s\S]*)$/i);
+                const optMatch = liTxt.match(/^(\*)?\s*\(?([A-D])\s*[\.\)]\s*([\s\S]*)$/i);
                 if (optMatch && current) {
                   const hasStar = Boolean(optMatch[1]);
                   const letter = optMatch[2].toUpperCase();
-                  const optCleanHtml = liHtml.replace(/^(\s|<[^>]+>)*\*?\s*[A-D]\s*[\.\)]\s*/i, '').trim();
+                  const optCleanHtml = liHtml.replace(/^(\s|<[^>]+>)*\*?\s*\(?[A-D]\s*[\.\)]\s*/i, '').trim();
                   current.options[letter] = optCleanHtml || optMatch[3].trim();
                   sectionState = 'OPT_' + letter;
                   if (hasStar || /<(strong|b)\b/i.test(liHtml)) current.answer = letter;
@@ -2658,10 +2668,10 @@
               return;
             }
 
-            const qNumMatch = rawText.match(/^(?:no\.?\s*)?(\d{1,3})\s*[\.\)]\s*([^\d\.\)][\s\S]*)$/i);
+            const qNumMatch = rawText.match(/^(?:no\.?\s*|soal\s*)?(\d{1,3})\s*[\.\)\-:]\s*([\s\S]*)$/i);
             if (qNumMatch) {
               finalizeCurrentQuestion();
-              const cleanedQuestionHtml = rawHtml.replace(/^(\s|<[^>]+>)*(?:no\.?\s*)?\d{1,3}\s*[\.\)]\s*/i, '').trim();
+              const cleanedQuestionHtml = rawHtml.replace(/^(\s|<[^>]+>)*(?:no\.?\s*|soal\s*)?\d{1,3}\s*[\.\)\-:]\s*/i, '').trim();
               current = createQuestionSkeleton(`<p>${cleanedQuestionHtml || qNumMatch[2]}</p>`);
               sectionState = 'QUESTION';
               return;
@@ -2672,11 +2682,11 @@
               return;
             }
 
-            const optMatch = rawText.match(/^(\*)?\s*([A-D])\s*[\.\)]\s*([\s\S]*)$/i);
+            const optMatch = rawText.match(/^(\*)?\s*\(?([A-D])\s*[\.\)]\s*([\s\S]*)$/i);
             if (optMatch && current) {
               const hasStar = Boolean(optMatch[1]);
               const letter = optMatch[2].toUpperCase();
-              const cleanedOptHtml = rawHtml.replace(/^(\s|<[^>]+>)*\*?\s*[A-D]\s*[\.\)]\s*/i, '').trim();
+              const cleanedOptHtml = rawHtml.replace(/^(\s|<[^>]+>)*\*?\s*\(?[A-D]\s*[\.\)]\s*/i, '').trim();
               current.options[letter] = cleanedOptHtml || optMatch[3].trim();
               sectionState = 'OPT_' + letter;
 
@@ -2692,8 +2702,9 @@
                 current.options[optKey] += `<br>${rawHtml}`;
               }
             }
-          });
+          };
 
+          Array.from(wrapper.children).forEach((node) => processBlockNode(node));
           finalizeCurrentQuestion();
           event.target.value = "";
 
